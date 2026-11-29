@@ -1,23 +1,23 @@
 # coen-qc-calibrate-zapit
 
-Calibrates the stable parts of Zapit on a Coen Lab dome with optogenetics (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve (the photodiode, monthly) and the camera and optics set-up (the camera's ROI, `micronsPerPixel`, the scanner invert flags, the `.pfs` exposures), checked when the optics change. The scanner calibration is not here: it runs at the start of every session, inside the session workflow.
+Calibrates the stable parts of Zapit on a Coen Lab dome with optogenetics (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve (a power meter read by a person at each control-volts step, monthly) and the camera and optics set-up (the camera's ROI, `micronsPerPixel`, the scanner invert flags, the `.pfs` exposures), checked when the optics change. The scanner calibration is not here: it runs at the start of every session, inside the session workflow.
 
 Run it from app-rig-control's Calibrations page. It is an open-rigs project under `ExperimentControl`, which the page launches, watches and stops. It is not in the Setup page's Workflow list.
 
-**Not yet run on a rig.** It builds and every check that needs no hardware passes (ZapitDaq's simulated twin included); the NI DAQ, the Basler and the photodiode are for BLUE-OPTO-2.
+**Not yet run on a rig.** It builds and every check that needs no hardware passes (ZapitDaq's simulated twin included); the NI DAQ, the Basler and a power meter are for BLUE-OPTO-2.
 
 **Packages.** `.bonsai\Bonsai.config` pins the lab's `0.1.1-coen-lab.N` OpenRigs packages (Core `.46`, Devices `.73`, Logging `.37`, Trials `.25`, LiveView `.23`, Vision `.13`, Zapit `.2`) and `local_packages\` carries their `.nupkg` files; the open-rigs pin is lib-open-rigs `409810e`. The lab's update-workflows moves them; never bump them here by hand.
 
 ## Bonsai Measures, app-rig-control Computes
 
-This workflow drives the NI DAQ and the camera and writes raw data, nothing more. Every volts value is lib_zapit's (the staircase's volts, the aim and zap volts from the fit and the laser curve), computed by app-rig-control and sent as text; the laser curve's fit and its records are app-rig-control's Python. The C# in `src\Extensions` reads, checks and files: no maths (Pip, 7 Nov 2026).
+This workflow drives the NI DAQ and the camera and writes raw data, nothing more. Every volts value is lib_zapit's or app-rig-control's (each laser curve step's volts, the aim and zap volts from the fit and the laser curve), computed by app-rig-control and sent as text; the laser curve's fit and its records are app-rig-control's Python. The C# in `src\Extensions` reads, checks and files: no maths (Pip, 7 Nov 2026).
 
 ## What It Takes
 
 - **A rig with a `zapit` block**, read from the rig's rig.yml (the lab rig model, `RigConfigs`) at Start, so nothing about the wiring is a launch property: the NI `device`, the AO lines (`galvoXChannel`, `galvoYChannel`, `laserChannel`, `ledChannel`), the photodiode's AI line `photodiodeChannel` (ZapitDaq's photodiode channel), `sampleRate`, `maxTrialSeconds`, and `camera.serialNumber` and `camera.calibrationPfsPath`. Each channel is joined to the device (`Dev1/ao0`) by the rig model. The only wiring launch property is `Simulated`, which runs ZapitDaq's twin on a desk.
 - **The calibration `.pfs`** (`calibration\Zapit-Calibration.pfs` beside rig.yml by default: fixed exposure, free running), made with the camera set-up. A missing file stops the workflow at Start naming it.
 - **The Behavior board** (`BehaviorBoard-Main`) and its clock (`ClockFromBoard`, `SetClock` false), as every lab calibration has them (the lab's lint requires a clock); the board also clears the Zapit trigger line however the workflow stops. A calibration has no experiment folder (`NoExperimentFolder`).
-- **The laser safety launch properties**: `TestSubject` (true only for the lab's `test` mouse) and `LaserCeilingVolts` (the rig's `ceilingMw` as volts, from lib_zapit). Without `TestSubject` no laser above 0 V is fired and LaserCurve is refused; with a ceiling of 0 every laser is refused. ZapitDaq also takes rig.yml's `zapit.ceilingMw` (`CeilingMw`): at 0 (laser disabled) it stops the workflow on any laser volts above 0 V, a LaserCurve's included. `SamplesPerLevel` (default 1000, 10 ms at 100 kS/s) is the photodiode samples read per step.
+- **The laser safety launch properties**: `TestSubject` (true only for the lab's `test` mouse) and `LaserCeilingVolts` (the rig's `ceilingMw` as volts, from lib_zapit). Without `TestSubject` no laser above 0 V is fired and LaserCurve is refused; with a ceiling of 0 every laser is refused. ZapitDaq also takes rig.yml's `zapit.ceilingMw` (`CeilingMw`): at 0 (laser disabled) it stops the workflow on any laser volts above 0 V, a LaserCurve's included. App-rig-control launches the laser curve with `TestSubject` and `LaserCeilingVolts` only. For the laser curve (the test mouse) `LaserCeilingVolts` is the top of rig.yml's `laserMinMaxControlVolts` (ZapitDaq's own `LaserMaxVolts` limit), not `ceilingMw`'s volts: the steps end by the power the person types, which only app-rig-control knows, and app-rig-control refuses any `Point` or `Pattern` a window sends in this run above the sessions' ceiling (`ceilingMw` through the laser curve). `SamplesPerLevel` (default 1000) is left at its default, as nothing reads the photodiode now.
 
 ## Commands
 
@@ -28,16 +28,19 @@ All are sent as text to the experiment controller. A refused command is reported
 | `Point` | `x y laser [holdMs]` (volts) | Holds the beam at galvo X, Y volts with the laser's control volts. Point mode and Zap Site are both this, at the aiming and the stimulus volts. With `holdMs` every line goes to 0 V after it. |
 | `Pattern` | `dwellMs;x y laser;x y laser;...` | Walks the beam through the points (a check pattern for the invert flags and the scale), each for the dwell, then every line to 0 V. |
 | `LaserOff` | | Every line to 0 V. |
-| `LaserCurve` | `zapit-laser\<run> [x y]` | Test subject only. Runs the laser staircase of the run folder's `staircase_volts.csv`, the galvos parked at x y (0 0 by default), the photodiode read on the AO clock, and files it. Reports `Finished`. |
+| `LaserCurve` | `zapit-laser\<run> [x y]` | Retired (29 Nov 2026): app-rig-control never sends it (it refuses it from any window). Test subject only. Runs the photodiode staircase of the run folder's `staircase_volts.csv` over the laser's whole range, ceiling not applied, the galvos parked at x y (0 0 by default), the photodiode read on the AO clock, and files it in the run folder as `Zapit-LaserCurve.csv` (`step,volts,reading`, one row per sample). Reports `Finished`. |
 | `Snapshot` | `zapit-optics\<run>\<still>` | Saves the camera's latest frame, lossless, as `calibration\runs\<text>.png` beside rig.yml, for the `micronsPerPixel` check. |
 
 Metrics: `daq` (the last ZapitDaq event), `refused`, `curve` (`201 steps x 1000 samples`).
 
 ## A Laser Curve Run
 
-1. App-rig-control makes the run folder `calibration\runs\zapit-laser\<run>` and writes `staircase_volts.csv` in it: a `volts` header, then one control-volts value per line (lib_zapit's `staircase_volts`, the laser's whole range, ceiling not applied, test subject only). The photodiode must be in the beam.
-2. It launches the workflow with `TestSubject` true and the rig's wiring, waits for Ready (the board's time and the camera's first frame), presses Go, and sends `LaserCurve zapit-laser\<run>`.
-3. ZapitDaq plays each level for `SamplesPerLevel` samples and reads the photodiode on the same clock. The run folder gets `Zapit-LaserCurve.csv`, columns `step,volts,reading`, one row per sample of each step (the dark sample the read ends with is dropped), written whole and then renamed so a file there is a complete run. `Finished` follows. The fit is app-rig-control's: `lib_zapit.laser_curve.fit_laser_curve(volts, readings)` drops the first half of each step.
+A person and a power meter, step by step (Pip, 29 Nov 2026: "presenting voltage steps and asking user to enter the mW"). The workflow only holds each step; the steps, their timing, the laser's off and the fit are app-rig-control's (`laser_steps.py`, `calibrations.write_laser_curve`).
+
+1. The page launches the workflow with `TestSubject` true and `LaserCeilingVolts`, waits for Ready, and the person puts the power meter's head where the beam lands with the galvos at 0 V and presses Start Calibration (Go).
+2. App-rig-control's agent holds one control-volts step at a time, rising from `laserMinMaxControlVolts`' low end (0 V when it is below 0) by about a twelfth of `ceilingMw`'s volts on rig.yml's linear range (the first two steps half that, a step predicted to pass `ceilingMw` by more than 5% shortened), until a power typed reaches `ceilingMw` (that step is the last; nothing above it is lit) or the top of `laserMinMaxControlVolts`; ended in fewer than 6 steps, steps are added between them. Each is `Point 0 0 <volts> 30000`: the galvos at 0 V, the laser at the step's volts, every line to 0 V after 30 s by this workflow's own hold. The agent also sends `LaserOff` after 30 s with no power typed, after the last step and on Laser Off; on Stop or a dead workflow it sends nothing more, and ZapitDaq's teardown and the agent's backstop zero the lines.
+3. The person types the meter's mW at each step (Back and Light Again to redo one). The agent writes the pairs so far to `calibration\runs\zapit-laser\<run>\Zapit-LaserSteps.csv` (`step,volts,mw`) as each is typed.
+4. Save Curve checks the curve as the sessions read it, ends the run, and app-rig-control writes `calibration\Zapit-LaserCurve.json` (open_rigs.zapit's LaserFit with `sensorUnit: mW`, the pairs, `calibratedAt`, `calibratedBy`, `machineName`), the one it replaces kept in `calibration\_backups`. Sessions read it as absolute mW.
 
 ## A Camera And Optics Set-Up
 
