@@ -107,7 +107,7 @@ def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
     # rig.yml's zapit block through RigConfigs: the camera's serial number and calibration .pfs, ZapitDaq's channels (full paths from
     # the rig model) with photodiodeChannel as its photodiode channel.
     for selector in ("Zapit.Camera.SerialNumber", "Zapit.Camera.CalibrationPfsPath", "Zapit.GalvoXChannelPath", "Zapit.GalvoYChannelPath",
-                     "Zapit.LaserChannelPath", "Zapit.LedChannelPath", "Zapit.SampleRate", "Zapit.MaxTrialSeconds"):
+                     "Zapit.LaserChannelPath", "Zapit.LedChannelPath", "Zapit.SampleRate"):
         assert f'Selector="{selector}"' in wf.text
     assert 'Name="PhotodiodeChannel" Selector="Zapit.PhotodiodeChannelPath"' in wf.text
     assert "zc:ZapitWiring" not in wf.text
@@ -120,3 +120,6 @@ def test_the_dac_takes_the_rig_s_laser_ceiling(wf):
     # ... and refuses laser volts above rig.yml's laserMinMaxControlVolts[1] or below 0 V; a lost mapping leaves 0.
     assert 'Name="LaserMaxVolts" Selector="Zapit.LaserMaxControlVolts"' in wf.text
     assert "<zap:LaserMaxVolts>0</zap:LaserMaxVolts>" in wf.text
+    # The enable line and the off level, as the lib's ConnectForTaskZapitDaq maps them: without them the enable stays low and every zero writes 0 V.
+    assert 'Name="LaserEnableChannel" Selector="Zapit.LaserEnableChannelPath"' in wf.text
+    assert 'Name="LaserOffVolts" Selector="Zapit.LaserOffControlVolts"' in wf.text

@@ -259,9 +259,10 @@
                 <Property Name="LedChannel" Selector="Zapit.LedChannelPath" />
                 <Property Name="PhotodiodeChannel" Selector="Zapit.PhotodiodeChannelPath" />
                 <Property Name="SampleRate" Selector="Zapit.SampleRate" />
-                <Property Name="MaxTrialSeconds" Selector="Zapit.MaxTrialSeconds" />
                 <Property Name="CeilingMw" Selector="Zapit.LaserCeilingMw" />
                 <Property Name="LaserMaxVolts" Selector="Zapit.LaserMaxControlVolts" />
+                <Property Name="LaserEnableChannel" Selector="Zapit.LaserEnableChannelPath" />
+                <Property Name="LaserOffVolts" Selector="Zapit.LaserOffControlVolts" />
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="ExternalizedMapping">
@@ -279,7 +280,6 @@
                 <zap:PhotodiodeTerminalConfiguration>Rse</zap:PhotodiodeTerminalConfiguration>
                 <zap:TriggerTerminal />
                 <zap:SampleRate>100000</zap:SampleRate>
-                <zap:MaxTrialSeconds>3</zap:MaxTrialSeconds>
                 <zap:CeilingMw>0</zap:CeilingMw>
                 <zap:LaserMaxVolts>0</zap:LaserMaxVolts>
                 <zap:LaserCeilingVolts>0</zap:LaserCeilingVolts>
