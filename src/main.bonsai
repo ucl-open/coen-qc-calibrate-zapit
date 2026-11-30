@@ -261,6 +261,8 @@
                 <Property Name="SampleRate" Selector="Zapit.SampleRate" />
                 <Property Name="CeilingMw" Selector="Zapit.LaserCeilingMw" />
                 <Property Name="LaserMaxVolts" Selector="Zapit.LaserMaxControlVolts" />
+                <Property Name="LaserEnableChannel" Selector="Zapit.LaserEnableChannelPath" />
+                <Property Name="LaserOffVolts" Selector="Zapit.LaserOffControlVolts" />
               </PropertyMappings>
             </Expression>
             <Expression xsi:type="ExternalizedMapping">

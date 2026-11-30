@@ -120,3 +120,6 @@ def test_the_dac_takes_the_rig_s_laser_ceiling(wf):
     # ... and refuses laser volts above rig.yml's laserMinMaxControlVolts[1] or below 0 V; a lost mapping leaves 0.
     assert 'Name="LaserMaxVolts" Selector="Zapit.LaserMaxControlVolts"' in wf.text
     assert "<zap:LaserMaxVolts>0</zap:LaserMaxVolts>" in wf.text
+    # The enable line and the off level, as the lib's ConnectForTaskZapitDaq maps them: without them the enable stays low and every zero writes 0 V.
+    assert 'Name="LaserEnableChannel" Selector="Zapit.LaserEnableChannelPath"' in wf.text
+    assert 'Name="LaserOffVolts" Selector="Zapit.LaserOffControlVolts"' in wf.text
