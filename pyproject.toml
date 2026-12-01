@@ -19,4 +19,4 @@ testpaths = ["tests"]
 
 [tool.uv.sources]
 # lib-open-rigs' update-workflows moves this pin.
-open-rigs = {git = "https://github.com/Coen-Lab/lib-open-rigs", rev = "a371a38c26f676f61db3055176049e9b17875fe7"}
+open-rigs = {git = "https://github.com/Coen-Lab/lib-open-rigs", rev = "87fb3cb2e6161d72747eb8a861a0d3a289fda962"}
