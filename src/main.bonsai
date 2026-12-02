@@ -186,6 +186,7 @@
         <Property Name="Simulated" DisplayName="Simulated" Description="Run ZapitDaq's simulated twin instead of the NI DAQ (a desk, a test). Off on a rig." />
         <Property Name="TestSubject" DisplayName="TestSubject" Description="True only when the subject is the lab's test mouse: without it no laser above 0 V is fired and LaserCurve is refused. app-rig-control sets it." />
         <Property Name="LaserCeilingVolts" DisplayName="LaserCeilingVolts" Description="The most laser control volts Point and Pattern may use: the rig's ceilingMw as volts through the laser curve (lib_zapit). 0 refuses every laser." />
+        <Property Name="LaserOffVolts" DisplayName="LaserOffVolts" Description="The laser's off level, the lowest laser control volts Point and Pattern may use (0 or below, -0.04 on BLUE-OPTO-2): ZapitDaq's off level from rig.yml's laserMinMaxControlVolts, which app-rig-control sets. Below 0 V the laser is dark, so it needs no TestSubject." />
         <Property Name="SamplesPerLevel" DisplayName="SamplesPerLevel" Description="The photodiode samples read at each step of the laser curve (1000 is 10 ms at 100 kS/s)." />
       </Expression>
       <Expression xsi:type="GroupWorkflow">
@@ -209,6 +210,7 @@
             </Expression>
             <Expression xsi:type="ExternalizedMapping">
               <Property Name="TestSubject" />
+              <Property Name="LaserOffVolts" />
               <Property Name="SamplesPerLevel" />
             </Expression>
             <Expression xsi:type="SubscribeSubject">
@@ -219,6 +221,7 @@
                 <zc:RunsFolder>UNMAPPED</zc:RunsFolder>
                 <zc:TestSubject>false</zc:TestSubject>
                 <zc:LaserCeilingVolts>0</zc:LaserCeilingVolts>
+                <zc:LaserOffVolts>0</zc:LaserOffVolts>
                 <zc:SamplesPerLevel>1000</zc:SamplesPerLevel>
               </Combinator>
             </Expression>

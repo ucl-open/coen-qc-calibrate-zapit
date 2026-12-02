@@ -9,7 +9,7 @@ from open_rigs.rigs import workflow_lint as lint
 ROOT = Path(__file__).parents[1]
 W, XSI = lint.W, lint.XSI
 COMMANDS = {"Point", "Pattern", "LaserOff", "LaserCurve", "Snapshot"}
-LAUNCH = {"ConfigRoot", "SubjectId", "SessionId", "LaunchId", "Simulated", "TestSubject", "LaserCeilingVolts", "SamplesPerLevel"}
+LAUNCH = {"ConfigRoot", "SubjectId", "SessionId", "LaunchId", "Simulated", "TestSubject", "LaserCeilingVolts", "LaserOffVolts", "SamplesPerLevel"}
 
 
 @pytest.fixture(scope="module")
@@ -117,7 +117,7 @@ def test_the_dac_takes_the_rig_s_laser_ceiling(wf):
     # ZapitDaq's hard layer: rig.yml's zapit.ceilingMw (0 disables the laser); a lost mapping leaves 0, never no ceiling.
     assert 'Name="CeilingMw" Selector="Zapit.LaserCeilingMw"' in wf.text
     assert "<zap:CeilingMw>0</zap:CeilingMw>" in wf.text
-    # ... and refuses laser volts above rig.yml's laserMinMaxControlVolts[1] or below 0 V; a lost mapping leaves 0.
+    # ... and refuses laser volts above rig.yml's laserMinMaxControlVolts[1] or below its LaserOffVolts; a lost mapping leaves 0.
     assert 'Name="LaserMaxVolts" Selector="Zapit.LaserMaxControlVolts"' in wf.text
     assert "<zap:LaserMaxVolts>0</zap:LaserMaxVolts>" in wf.text
     # The enable line and the off level, as the lib's ConnectForTaskZapitDaq maps them: without them the enable stays low and every zero writes 0 V.

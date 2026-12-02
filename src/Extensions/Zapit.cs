@@ -73,8 +73,9 @@ namespace CoenQcCalibrateZapit
     ///   LaserCurve run [x y]           the staircase from &lt;run&gt;\staircase_volts.csv (one volts column), with the galvos
     ///                                  parked at x y (0 0 default); the photodiode's samples filed in the run folder
     ///   LaserOff                       every line to 0 V
-    /// A laser above 0 V needs TestSubject, and a Point or Pattern laser must be at most LaserCeilingVolts (the ceiling
-    /// applied by lib_zapit, as volts); the staircase alone covers the laser's range, with the ceiling not applied, and is
+    /// A laser above 0 V needs TestSubject, and a Point or Pattern laser must be at least LaserOffVolts (the laser's off
+    /// level, 0 or below: below it ZapitDaq would stop the workflow; below 0 V is dark, so needs no test subject) and at most
+    /// LaserCeilingVolts (the ceiling applied by lib_zapit, as volts); the staircase alone covers the laser's range, with the ceiling not applied, and is
     /// refused when LaserCeilingVolts is 0 (ceilingMw 0, the laser disabled), before ZapitDaq would stop the workflow.
     /// </summary>
     [Combinator]
@@ -99,6 +100,9 @@ namespace CoenQcCalibrateZapit
 
         [Description("The most laser control volts a Point or Pattern may use, the rig's ceiling as volts (0 refuses every laser).")]
         public double LaserCeilingVolts { get; set; }
+
+        [Description("The laser's off level, the lowest laser control volts a Point or Pattern may use (0 or below): ZapitDaq's off level, given by app-rig-control at launch.")]
+        public double LaserOffVolts { get; set; }
 
         [Description("The photodiode samples read at each step of the laser curve.")]
         public int SamplesPerLevel { get; set; }
@@ -147,8 +151,12 @@ namespace CoenQcCalibrateZapit
         {
             if (Math.Abs(x) > MaxVolts || Math.Abs(y) > MaxVolts)
                 return "a galvo's volts are beyond " + MaxVolts.ToString(CultureInfo.InvariantCulture) + " V";
-            if (laser < 0 || laser > MaxVolts)
-                return "the laser's volts are not between 0 and " + MaxVolts.ToString(CultureInfo.InvariantCulture);
+            if (LaserOffVolts > 0 || LaserOffVolts < -MaxVolts)
+                return "the laser's off level (LaserOffVolts " + LaserOffVolts.ToString(CultureInfo.InvariantCulture) + " V) is not between -" + MaxVolts.ToString(CultureInfo.InvariantCulture) + " and 0 V";
+            if (laser < LaserOffVolts)
+                return "the laser's " + laser.ToString(CultureInfo.InvariantCulture) + " V is below its off level's " + LaserOffVolts.ToString(CultureInfo.InvariantCulture) + " V";
+            if (laser > MaxVolts)
+                return "the laser's volts are above " + MaxVolts.ToString(CultureInfo.InvariantCulture) + " V";
             if (laser > 0 && !TestSubject)
                 return "the laser is fired only with the test subject";
             if (laser > LaserCeilingVolts)

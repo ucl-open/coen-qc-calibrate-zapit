@@ -36,9 +36,9 @@ $file = (Items ([CoenQcCalibrateZapit.ZapitCameraFile]) ($camera.Process((Obs ([
 Check 'camera: the serial number and the settings file beside rig.yml' ($file.SerialNumber -eq '24012345' -and $file.ParameterFile -eq (Join-Path $rig 'calibration\Zapit-Calibration.pfs'))
 
 # ZapitRequests.
-function New-Requests([bool]$test = $true, [double]$ceiling = 2) {
+function New-Requests([bool]$test = $true, [double]$ceiling = 2, [double]$off = 0) {
     $r = New-Object CoenQcCalibrateZapit.ZapitRequests
-    $r.RunsFolder = Join-Path $rig 'calibration\runs'; $r.TestSubject = $test; $r.LaserCeilingVolts = $ceiling; $r.SamplesPerLevel = 5
+    $r.RunsFolder = Join-Path $rig 'calibration\runs'; $r.TestSubject = $test; $r.LaserCeilingVolts = $ceiling; $r.LaserOffVolts = $off; $r.SamplesPerLevel = 5
     $r
 }
 function Send($requests, $name, $text) {
@@ -54,6 +54,10 @@ Check 'Point: the laser off is allowed without a test subject' ($null -eq (Send 
 Check 'Point: a laser needs the test subject' ((Send (New-Requests $false) 'Point' '0 0 1')[0].Refusal -match 'test subject')
 Check 'Point: over the ceiling refused' ((Send $r 'Point' '0 0 2.5')[0].Refusal -match 'ceiling')
 Check 'Point: a ceiling of 0 refuses every laser' ((Send (New-Requests $true 0) 'Point' '0 0 0.1')[0].Refusal -match 'ceiling')
+Check 'Point: down to the laser''s off level, dark, without a test subject' ($null -eq (Send (New-Requests $false 2 -0.04) 'Point' '0 0 -0.04')[0].Refusal)
+Check 'Point: below the laser''s off level refused' ((Send (New-Requests $true 2 -0.04) 'Point' '0 0 -0.05')[0].Refusal -match 'below its off level')
+Check 'Point: with the default off level of 0 V a negative laser refused' ((Send $r 'Point' '0 0 -0.01')[0].Refusal -match 'below its off level')
+Check 'Point: an off level above 0 V refused' ((Send (New-Requests $true 2 0.1) 'Point' '0 0 0.5')[0].Refusal -match 'off level')
 Check 'Point: a galvo beyond 10 V refused' ((Send $r 'Point' '11 0 0')[0].Refusal -match 'galvo')
 Check 'Point: a word for a number refused, not thrown' ((Send $r 'Point' '0 zero 0')[0].Refusal -match 'Point takes')
 Check 'Point: two numbers refused' ((Send $r 'Point' '0 0')[0].Refusal -match 'Point takes')
