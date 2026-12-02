@@ -4,7 +4,6 @@ History is in `git log`.
 
 ## Open
 
-- First run on BLUE-OPTO-2 from a scratch copy (needs app-rig-control's `zapit-native` side, or a hand launch with the wiring as properties): Ready (board time, camera first frame), `Point` and `Pattern` on the scope, Zapit Laser Curve's steps with a power meter (each `Point 0 0 <volts> 30000` held, off after 30 s by the workflow's own hold), `Snapshot` of a ruler, Stop with every line at 0 V.
 - Camera-Zapit in the live view: StreamDevices streams it only when it knows the device (a rig.yml camera entry, or a temporary Zapit instance in lib's LiveViewPlan as the balance camera has); lib-open-rigs' call.
 - Take out `LaserCurve`, `SaveLaserCurve`, `LaserCurveFiles` and `SamplesPerLevel` (the photodiode staircase): app-rig-control no longer sends it and refuses it from any window (29 Nov 2026). Left in for now so this change needed no workflow edit.
 - Reword the `LaserCeilingVolts` property's description in `main.bonsai` ("the rig's ceilingMw as volts"): for the laser curve's launch it is the top of `laserMinMaxControlVolts` (app-rig-control, 29 Nov 2026).
