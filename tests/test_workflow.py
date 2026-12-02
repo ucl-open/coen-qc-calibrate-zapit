@@ -1,6 +1,7 @@
 r"""src\main.bonsai against the lab's rules for a workflow's hardware (open_rigs.rigs.workflow_lint), and this calibration's own:
 every command declared, the laser fired only through ZapitRequests, no bank or trial, the camera stock PylonCapture."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -120,6 +121,9 @@ def test_the_dac_takes_the_rig_s_laser_ceiling(wf):
     # ... and refuses laser volts above rig.yml's laserMinMaxControlVolts[1] or below its LaserOffVolts; a lost mapping leaves 0.
     assert 'Name="LaserMaxVolts" Selector="Zapit.LaserMaxControlVolts"' in wf.text
     assert "<zap:LaserMaxVolts>0</zap:LaserMaxVolts>" in wf.text
-    # The enable line and the off level, as the lib's ConnectForTaskZapitDaq maps them: without them the enable stays low and every zero writes 0 V.
+    # The enable line, as the lib's ConnectForTaskZapitDaq maps it: without it the enable stays low.
     assert 'Name="LaserEnableChannel" Selector="Zapit.LaserEnableChannelPath"' in wf.text
-    assert 'Name="LaserOffVolts" Selector="Zapit.LaserOffControlVolts"' in wf.text
+    # The off level is the launch's LaserOffVolts here, not rig.yml's (the laser curve starts at -1 V), mapped to ZapitDaq and ZapitRequests alike.
+    assert 'Selector="Zapit.LaserOffControlVolts"' not in wf.text
+    assert "<zap:LaserOffVolts>0</zap:LaserOffVolts>" in wf.text
+    assert re.search(r'<Property Name="LaserCeilingVolts" />\s*<Property Name="LaserOffVolts" />', wf.text)

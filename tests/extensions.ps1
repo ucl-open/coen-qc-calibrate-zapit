@@ -109,6 +109,11 @@ $staircase = @($events | Where-Object { $_.Kind -eq 'StaircaseRead' })
 Check 'simulated twin: one StaircaseRead, a sample for each AO sample and the dark one at the end' ($staircase.Count -eq 1 -and $staircase[0].AnalogIn.Count -eq 26)
 $said = [CoenQcCalibrateZapit.SaveLaserCurve]::Save($staircase[0], $run)
 Check 'simulated twin: its readings filed, 5 steps x 5 samples' ($said -eq '5 steps x 5 samples' -and ([IO.File]::ReadAllLines((Join-Path $run 'Zapit-LaserCurve.csv'))).Count -eq 26)
+# The laser curve's -1 V start: the launch's LaserOffVolts reaches ZapitRequests and ZapitDaq alike, so -1 V is held, not thrown.
+$daq.LaserOffVolts = -1
+$sent = Send (New-Requests $true 2 -1) 'Point' '0 0 -1'
+$events = Items ([OpenRigs.Zapit.ZapitDaqEvent]) ($daq.Process((Obs ([OpenRigs.Zapit.ZapitDaqCommand]) @($sent[0].Command))))
+Check 'simulated twin: a Point at the -1 V off level is held' ($null -eq $sent[0].Refusal -and $events.Count -ge 1)
 Remove-Item $rig -Recurse -Force
 if ($failed) { "$failed failed"; exit 1 }
 "all passed"
