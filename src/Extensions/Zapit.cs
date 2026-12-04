@@ -24,7 +24,7 @@ namespace CoenQcCalibrateZapit
 
     /// <summary>
     /// The calibration camera's settings (.pfs: fixed exposure, free running), found beside rig.yml from rig.yml's
-    /// zapit.camera.calibrationPfsPath. A missing file stops the workflow naming it: the camera set-up is what makes it.
+    /// zapit.calibrationPfsPath. A missing file stops the workflow naming it: the camera set-up is what makes it.
     /// </summary>
     [Combinator]
     [WorkflowElementCategory(ElementCategory.Transform)]
@@ -39,7 +39,7 @@ namespace CoenQcCalibrateZapit
         [Description("The Basler camera's serial number; blank opens the first Basler camera.")]
         public string SerialNumber { get; set; }
 
-        [Description("The calibration settings file, relative to rig.yml's folder (zapit.camera.calibrationPfsPath).")]
+        [Description("The calibration settings file, relative to rig.yml's folder (zapit.calibrationPfsPath).")]
         public string CalibrationPfs { get; set; }
 
         public IObservable<ZapitCameraFile> Process(IObservable<string> source)
