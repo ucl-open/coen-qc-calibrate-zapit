@@ -4,7 +4,6 @@ History is in `git log`.
 
 ## Open
 
-- Camera-Zapit in the live view: StreamDevices streams it only when it knows the device (a rig.yml camera entry, or a temporary Zapit instance in lib's LiveViewPlan as the balance camera has); lib-open-rigs' call.
 - Take out `LaserCurve`, `SaveLaserCurve`, `LaserCurveFiles` and `SamplesPerLevel` (the photodiode staircase): app-rig-control no longer sends it and refuses it from any window (29 Nov 2026). Left in for now so this change needed no workflow edit.
 - Reword the `LaserCeilingVolts` property's description in `main.bonsai` ("the rig's ceilingMw as volts"): for the laser curve's launch it is the top of `laserMinMaxControlVolts` (app-rig-control, 29 Nov 2026).
 
