@@ -2,7 +2,7 @@
 
 The Zapit stable calibrations (laser curve, camera and optics set-up) as an open-rigs workflow, `src\main.bonsai`, run only from app-rig-control's Calibrations page. Read `README.md` first; the lab's Bonsai guidance is `/bonsai-workflows` in claude-tools.
 
-- Bonsai measures, app-rig-control computes: no maths in `src\Extensions` (C# 5), no fits, no volts maths. Every volts value arrives as command text from lib_zapit.
+- Bonsai measures, app-rig-control computes: no maths in `src\Extensions` (C# 5), no fits, no volts maths. Every volts value arrives as command text from open_rigs.zapit.
 - The scanner calibration is not here: it runs in every session workflow.
 - Commit on `main` and push. Before pushing run what `.github\workflows\checks.yml` runs: `uv run --with pytest --with pytest-xdist pytest -q -n auto`, `.bonsai\Setup.ps1`, `scripts\check-workflow.ps1`. CI runs on a push to main and by hand.
 - The OpenRigs packages are the lab's `0.1.1-coen-lab.N` builds (versions in `.bonsai\Bonsai.config`); their `.nupkg` files are in `local_packages\`. Never bump a lab package by hand; update-workflows does it.
