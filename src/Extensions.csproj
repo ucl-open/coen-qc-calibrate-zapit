@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OpenRigs.Control" Version="0.1.1-coen-lab.26" />
-    <PackageReference Include="OpenRigs.Zapit" Version="0.1.1-coen-lab.31" />
+    <PackageReference Include="OpenRigs.Control" Version="0.1.1-coen-lab.28" />
+    <PackageReference Include="OpenRigs.Zapit" Version="0.1.1-coen-lab.33" />
   </ItemGroup>
 
 </Project>
