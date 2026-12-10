@@ -4,7 +4,7 @@ Calibrates the stable parts of Zapit on a Coen Lab dome with optogenetics (BLUE-
 
 Run it from app-rig-control's Calibrations page. It is an open-rigs project under `ExperimentControl`, which the page launches, watches and stops. It is not in the Setup page's Workflow list.
 
-**Not yet run on a rig.** It builds and every check that needs no hardware passes (ZapitDaq's simulated twin included); the NI DAQ, the Basler and a power meter are for BLUE-OPTO-2.
+**Run on BLUE-OPTO-2**, the laser curve (29 Nov to 3 Dec 2026) and the camera and optics set-up, with its NI DAQ, Basler and a power meter. Every check that needs no hardware also passes off the rig (ZapitDaq's simulated twin included).
 
 **Packages.** `.bonsai\Bonsai.config` pins the lab's `0.1.1-coen-lab.N` OpenRigs packages (Audio, Control, Core, Devices, HarpDevices, LiveView, Logging, Manifest, Opto, Opto.ZapitBonsai, Streaming, Trials, Video, Vision, Zapit) and `local_packages\` carries their `.nupkg` files; `pyproject.toml` pins the lib-open-rigs commit. The lab's update-workflows moves them; never bump them here by hand.
 
