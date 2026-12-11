@@ -6,7 +6,7 @@ Run it from app-rig-control's Calibrations page. It is an open-rigs project unde
 
 **Run on BLUE-OPTO-2**, the laser curve (29 Nov to 3 Dec 2026) and the camera and optics set-up, with its NI DAQ, Basler and a power meter. Every check that needs no hardware also passes off the rig (ZapitDaq's simulated twin included).
 
-**Packages.** `.bonsai\Bonsai.config` pins the lab's `0.1.1-coen-lab.N` OpenRigs packages (Audio, Control, Core, Devices, HarpDevices, LiveView, Logging, Manifest, Opto, Opto.ZapitBonsai, Streaming, Trials, Video, Vision, Zapit) and `local_packages\` carries their `.nupkg` files; `pyproject.toml` pins the lib-open-rigs commit. The lab's update-workflows moves them; never bump them here by hand.
+**Packages.** `.bonsai\Bonsai.config` pins lib-open-rigs' Bonsai packages and `pyproject.toml` pins lib-open-rigs itself. The lab's update-workflows moves them; never bump them here by hand.
 
 ## Bonsai Measures, app-rig-control Computes
 

@@ -111,7 +111,7 @@ def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
                      "Zapit.LaserChannelPath", "Zapit.LedChannelPath", "Zapit.SampleRate"):
         assert f'Selector="{selector}"' in wf.text
     assert re.search(r'xsi:type="orc:RigDevice">\s*<orc:Name>Camera-Zapit</orc:Name>\s*</Combinator>\s*</Expression>\s*'
-                     r'<Expression xsi:type="Combinator">\s*<Combinator xsi:type="dev:PylonCameraEntry" />', wf.text)
+                     r'<Expression xsi:type="Combinator">\s*<Combinator xsi:type="\w+:PylonCameraEntry" />', wf.text)
     assert "Zapit.Camera." not in wf.text
     assert 'Name="PhotodiodeChannel" Selector="Zapit.PhotodiodeChannelPath"' in wf.text
     assert "zc:ZapitWiring" not in wf.text
