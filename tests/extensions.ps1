@@ -5,7 +5,7 @@
 # Run by tests\test_extensions.py (pytest), which builds the extension into -Bin with its packages. Exit 0 when every check passes.
 param([Parameter(Mandatory = $true)][string]$Bin)
 $ErrorActionPreference = 'Stop'
-foreach ($dll in 'System.Reactive.Interfaces', 'System.Reactive.Core', 'System.Reactive.Linq', 'System.Reactive.PlatformServices', 'Bonsai.Core', 'Newtonsoft.Json', 'OpenRigs.Control', 'OpenRigs.Zapit', 'Extensions') {
+foreach ($dll in 'System.Reactive.Interfaces', 'System.Reactive.Core', 'System.Reactive.Linq', 'System.Reactive.PlatformServices', 'Bonsai.Core', 'Newtonsoft.Json', 'CoenRigs.Control', 'CoenRigs.Zapit', 'Extensions') {
     $null = [Reflection.Assembly]::LoadFrom((Join-Path $Bin "$dll.dll"))
 }
 $failed = 0
@@ -23,7 +23,7 @@ function Obs($type, $items) {
 }
 $wiring = [CoenQcCalibrateZapit.ZapitRequests]
 $request = [CoenQcCalibrateZapit.ZapitRequest]
-$command = [OpenRigs.Control.ControlEvent]
+$command = [CoenRigs.Control.ControlEvent]
 
 # The camera's settings file: found beside rig.yml, a missing one named.
 $rig = Join-Path ([IO.Path]::GetTempPath()) ("zapit-ext-" + [guid]::NewGuid().ToString('N'))
@@ -42,8 +42,8 @@ function New-Requests([bool]$test = $true, [double]$ceiling = 2, [double]$off = 
     $r
 }
 function Send($requests, $name, $text) {
-    $e = New-Object OpenRigs.Control.ControlEvent
-    $e.Kind = [OpenRigs.Control.ControlEventKind]::Command; $e.Name = $name; $e.Arguments = $text
+    $e = New-Object CoenRigs.Control.ControlEvent
+    $e.Kind = [CoenRigs.Control.ControlEventKind]::Command; $e.Name = $name; $e.Arguments = $text
     Items $request ($requests.Process((Obs $command @($e))))
 }
 $r = New-Requests
@@ -86,8 +86,8 @@ Check 'LaserCurve: a volts value beyond 10 refused' ((Send $r 'LaserCurve' 'zapi
 Set-Content (Join-Path $run 'staircase_volts.csv') "volts`n0`n1`n2`n3" -Encoding ascii
 
 # The raw file.
-$read = New-Object OpenRigs.Zapit.ZapitDaqEvent
-$read.Kind = [OpenRigs.Zapit.ZapitDaqEventKind]::StaircaseRead
+$read = New-Object CoenRigs.Zapit.ZapitDaqEvent
+$read.Kind = [CoenRigs.Zapit.ZapitDaqEventKind]::StaircaseRead
 $read.AnalogIn = [double[]](0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.0)
 $said = [CoenQcCalibrateZapit.SaveLaserCurve]::Save($read, $run)
 $lines = [IO.File]::ReadAllLines((Join-Path $run 'Zapit-LaserCurve.csv'))
@@ -99,12 +99,12 @@ Check 'raw file: samples that do not divide into the steps refused, the file kep
 # The chain on ZapitDaq's simulated twin: the staircase command in, the photodiode's samples out, filed in the run's folder.
 Set-Content (Join-Path $run 'staircase_volts.csv') "volts`n0`n1`n2`n3`n4" -Encoding ascii
 Remove-Item (Join-Path $run 'Zapit-LaserCurve.csv')
-$daq = New-Object OpenRigs.Zapit.ZapitDaq
+$daq = New-Object CoenRigs.Zapit.ZapitDaq
 $daq.Simulated = $true; $daq.SampleRate = 100000
 $daq.CeilingMw = 20; $daq.LaserMaxVolts = 5   # rig.yml's, as main.bonsai maps them; the defaults (0) refuse any laser volts
 $sent = Send $r 'LaserCurve' 'zapit-laser/run1'
-$commands = Obs ([OpenRigs.Zapit.ZapitDaqCommand]) @($sent[0].Command)
-$events = Items ([OpenRigs.Zapit.ZapitDaqEvent]) ($daq.Process($commands))
+$commands = Obs ([CoenRigs.Zapit.ZapitDaqCommand]) @($sent[0].Command)
+$events = Items ([CoenRigs.Zapit.ZapitDaqEvent]) ($daq.Process($commands))
 $staircase = @($events | Where-Object { $_.Kind -eq 'StaircaseRead' })
 Check 'simulated twin: one StaircaseRead, a sample for each AO sample and the dark one at the end' ($staircase.Count -eq 1 -and $staircase[0].AnalogIn.Count -eq 26)
 $said = [CoenQcCalibrateZapit.SaveLaserCurve]::Save($staircase[0], $run)
@@ -112,7 +112,7 @@ Check 'simulated twin: its readings filed, 5 steps x 5 samples' ($said -eq '5 st
 # The laser curve's -1 V start: the launch's LaserOffVolts reaches ZapitRequests and ZapitDaq alike, so -1 V is held, not thrown.
 $daq.LaserOffVolts = -1
 $sent = Send (New-Requests $true 2 -1) 'Point' '0 0 -1'
-$events = Items ([OpenRigs.Zapit.ZapitDaqEvent]) ($daq.Process((Obs ([OpenRigs.Zapit.ZapitDaqCommand]) @($sent[0].Command))))
+$events = Items ([CoenRigs.Zapit.ZapitDaqEvent]) ($daq.Process((Obs ([CoenRigs.Zapit.ZapitDaqCommand]) @($sent[0].Command))))
 Check 'simulated twin: a Point at the -1 V off level is held' ($null -eq $sent[0].Refusal -and $events.Count -ge 1)
 Remove-Item $rig -Recurse -Force
 if ($failed) { "$failed failed"; exit 1 }

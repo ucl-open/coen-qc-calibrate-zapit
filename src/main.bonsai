@@ -2,28 +2,27 @@
 <WorkflowBuilder Version="2.9.0"
                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                  xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
-                 xmlns:orc="clr-namespace:OpenRigs.Core;assembly=OpenRigs.Core"
-                 xmlns:orcl="clr-namespace:OpenRigs.Control;assembly=OpenRigs.Control"
-                 xmlns:dev="clr-namespace:OpenRigs.Devices;assembly=OpenRigs.Devices"
+                 xmlns:orc="clr-namespace:CoenRigs.Core;assembly=CoenRigs.Core"
+                 xmlns:orcl="clr-namespace:CoenRigs.Control;assembly=CoenRigs.Control"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
                  xmlns:io="clr-namespace:Bonsai.IO;assembly=Bonsai.System"
-                 xmlns:lv="clr-namespace:OpenRigs.LiveView;assembly=OpenRigs.LiveView"
+                 xmlns:lv="clr-namespace:CoenRigs.LiveView;assembly=CoenRigs.LiveView"
                  xmlns:cv="clr-namespace:Bonsai.Vision;assembly=Bonsai.Vision"
                  xmlns:pyl="clr-namespace:Bonsai.Pylon;assembly=Bonsai.Pylon"
-                 xmlns:zap="clr-namespace:OpenRigs.Zapit;assembly=OpenRigs.Zapit"
+                 xmlns:zap="clr-namespace:CoenRigs.Zapit;assembly=CoenRigs.Zapit"
                  xmlns:zc="clr-namespace:CoenQcCalibrateZapit;assembly=Extensions"
                  xmlns="https://bonsai-rx.org/2018/workflow">
-  <Description>The stable Zapit calibrations on a rig with Zapit (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve, and the camera and optics set-up. It measures and drives only: app-rig-control computes every volts value (lib_zapit) and fits the curve. The scanner calibration is not here: it runs in every session workflow. Everything is a command (Point, Pattern, LaserOff, LaserCurve, Snapshot): a person aims the beam or checks the pattern with the live Zapit camera in view, or app-rig-control runs the laser staircase, the photodiode read on the AO clock and filed raw in the run's folder (calibration\runs\zapit-laser\&lt;run&gt;\Zapit-LaserCurve.csv); Snapshot saves the camera's frame as calibration\runs\&lt;text&gt;.png for a micronsPerPixel check. ZapitDaq (OpenRigs.Zapit) drives the NI DAQ with on-demand AO only: no trigger, no bank, never a trial. The laser is fired only with TestSubject (the lab's test mouse), at most LaserCeilingVolts, except the staircase, which covers the laser's range with the photodiode in the beam. The camera is stock PylonCapture with the calibration settings file (fixed exposure, free running), streamed to app-rig-control as Camera-Zapit. The Behavior board and its clock are the lab's pieces, as in every calibration; a calibration has no experiment folder (NoExperimentFolder). Ready once the board's time is read and the camera's first frame arrives.</Description>
+  <Description>The stable Zapit calibrations on a rig with Zapit (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve, and the camera and optics set-up. It measures and drives only: app-rig-control computes every volts value (lib_zapit) and fits the curve. The scanner calibration is not here: it runs in every session workflow. Everything is a command (Point, Pattern, LaserOff, LaserCurve, Snapshot): a person aims the beam or checks the pattern with the live Zapit camera in view, or app-rig-control runs the laser staircase, the photodiode read on the AO clock and filed raw in the run's folder (calibration\runs\zapit-laser\&lt;run&gt;\Zapit-LaserCurve.csv); Snapshot saves the camera's frame as calibration\runs\&lt;text&gt;.png for a micronsPerPixel check. ZapitDaq (CoenRigs.Zapit) drives the NI DAQ with on-demand AO only: no trigger, no bank, never a trial. The laser is fired only with TestSubject (the lab's test mouse), at most LaserCeilingVolts, except the staircase, which covers the laser's range with the photodiode in the beam. The camera is stock PylonCapture with the calibration settings file (fixed exposure, free running), streamed to app-rig-control as Camera-Zapit. The Behavior board and its clock are the lab's pieces, as in every calibration; a calibration has no experiment folder (NoExperimentFolder). Ready once the board's time is read and the camera's first frame arrives.</Description>
   <Workflow>
     <Nodes>
       <Expression xsi:type="ExternalizedMapping">
         <Property Name="ConfigRoot" DisplayName="ConfigRoot" Description="The root under which each machine has its own configuration directory, &lt;ConfigRoot&gt;\&lt;RIG&gt;\rig.yml; calibration\ there holds the camera settings file and the runs." />
       </Expression>
-      <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Devices:ReadLabRig.bonsai">
+      <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Rigs:ReadLabRig.bonsai">
         <Description>This machine's rig.yml (ConfigRoot\&lt;RIG&gt;\rig.yml) read once into the lab rig model: RigConfigs, RigFile and ConfigRoot, which every device piece reads. First, before anything that reads them.</Description>
         <ConfigRoot>C:\Coen-Lab-Local\RigConfigs</ConfigRoot>
       </Expression>
-      <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Logging:NoExperimentFolder.bonsai">
+      <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Logging:NoExperimentFolder.bonsai">
       </Expression>
       <Expression xsi:type="ExternalizedMapping">
         <Property Name="SubjectId" />
@@ -32,7 +31,7 @@
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Initialization</Name>
-        <Description>The experiment controller (OpenRigs.Control, ExperimentControl) over TCP 5561, which the rig agent relays. Its commands are the calibration's: Point, Pattern, LaserOff and LaserCurve are handled by ZapitRequests, Snapshot by the Snapshots group. Reports Recording at Go.</Description>
+        <Description>The experiment controller (CoenRigs.Control, ExperimentControl) over TCP 5561, which the rig agent relays. Its commands are the calibration's: Point, Pattern, LaserOff and LaserCurve are handled by ZapitRequests, Snapshot by the Snapshots group. Reports Recording at Go.</Description>
         <Workflow>
           <Nodes>
             <Expression xsi:type="ExternalizedMapping">
@@ -40,7 +39,7 @@
               <Property Name="SessionId" />
               <Property Name="LaunchId" />
             </Expression>
-            <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Control:ExperimentControl.bonsai">
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Control:ExperimentControl.bonsai">
               <SubjectId />
               <SessionId />
               <LaunchId />
@@ -92,19 +91,19 @@
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Hardware</Name>
-        <Description>The lab's device pieces, as in a session (lib-open-rigs building-blocks): the Ready gate (ReadyGate), the behavior board BehaviorBoard-Main on rig.yml's port (BehaviorBoard, which clears any ZapitTrigger line however the workflow stops) and its time, read and never set (ClockFromBoard, SetClock false). Ready once the board's time is read (HarpClockRead) and the Zapit camera's first frame has arrived (CalibrationReady, this workflow's own stage, announced by Camera-Zapit, ReadyGate's WorkflowStages). The NI DAQ is ZapitDaq, in Calibration.</Description>
+        <Description>The lab's device pieces, as in a session (lib-coen-rigs building-blocks): the Ready gate (ReadyGate), the behavior board BehaviorBoard-Main on rig.yml's port (BehaviorBoard, which clears any ZapitTrigger line however the workflow stops) and its time, read and never set (ClockFromBoard, SetClock false). Ready once the board's time is read (HarpClockRead) and the Zapit camera's first frame has arrived (CalibrationReady, this workflow's own stage, announced by Camera-Zapit, ReadyGate's WorkflowStages). The NI DAQ is ZapitDaq, in Calibration.</Description>
         <Workflow>
           <Nodes>
-            <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Devices:ReadyGate.bonsai">
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:ReadyGate.bonsai">
               <PieceStages>HarpClockRead</PieceStages>
               <WorkflowStages>CalibrationReady</WorkflowStages>
             </Expression>
-            <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Devices:BehaviorBoard.bonsai">
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:BehaviorBoard.bonsai">
               <Name>BehaviorBoard-Main</Name>
               <CommandsSubjectName>BehaviorBoard-Main.Commands</CommandsSubjectName>
               <DataSubjectName>BehaviorBoard-Main.Data</DataSubjectName>
             </Expression>
-            <Expression xsi:type="IncludeWorkflow" Path="OpenRigs.Devices:ClockFromBoard.bonsai">
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:ClockFromBoard.bonsai">
               <Board>BehaviorBoard-Main</Board>
               <SetClock>false</SetClock>
               <BoardDataSubjectName>BehaviorBoard-Main.Data</BoardDataSubjectName>
@@ -177,7 +176,7 @@
               </Combinator>
             </Expression>
             <Expression xsi:type="Combinator">
-              <Combinator xsi:type="dev:PylonCameraEntry" />
+              <Combinator xsi:type="zap:PylonCameraEntry" />
             </Expression>
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="rx:Zip" />
@@ -290,7 +289,7 @@
               <Property Name="Simulated" />
             </Expression>
             <Expression xsi:type="Combinator">
-              <Description>The rig's NI DAQ, on-demand AO and the staircase only (OpenRigs.Zapit ZapitDaq): every line is zeroed on start and on stop, however the workflow ends, and any DAQ error stops the workflow.</Description>
+              <Description>The rig's NI DAQ, on-demand AO and the staircase only (CoenRigs.Zapit ZapitDaq): every line is zeroed on start and on stop, however the workflow ends, and any DAQ error stops the workflow.</Description>
               <Combinator xsi:type="zap:ZapitDaq">
                 <zap:Simulated>false</zap:Simulated>
                 <zap:GalvoXChannel />

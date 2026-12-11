@@ -1,11 +1,11 @@
-r"""src\main.bonsai against the lab's rules for a workflow's hardware (open_rigs.rigs.workflow_lint), and this calibration's own:
+r"""src\main.bonsai against the lab's rules for a workflow's hardware (coen_rigs.rigs.workflow_lint), and this calibration's own:
 every command declared, the laser fired only through ZapitRequests, no bank or trial, the camera stock PylonCapture."""
 
 import re
 from pathlib import Path
 
 import pytest
-from open_rigs.rigs import workflow_lint as lint
+from coen_rigs.rigs import workflow_lint as lint
 
 ROOT = Path(__file__).parents[1]
 W, XSI = lint.W, lint.XSI

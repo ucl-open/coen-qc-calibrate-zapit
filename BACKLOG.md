@@ -9,6 +9,6 @@ History is in `git log`.
 
 ## Decided
 
-- All commands are text; volts are open_rigs.zapit's or app-rig-control's, sent by app-rig-control (Bonsai measures, app-rig-control computes).
+- All commands are text; volts are coen_rigs.zapit's or app-rig-control's, sent by app-rig-control (Bonsai measures, app-rig-control computes).
 - One workflow for both calibrations: everything is a command, so the laser curve and the optics set-up share the camera and the DAQ.
 - The laser curve is typed off a power meter, not read by a photodiode (Pip, 29 Nov 2026: "presenting voltage steps and asking user to enter the mW"): app-rig-control holds each step with `Point`, times it and turns it off; no new command was needed. Its cap is the power typed (`ceilingMw` reached ends the staircase), so the laser curve's launch passes `LaserCeilingVolts` as the top of `laserMinMaxControlVolts` and app-rig-control holds a window's own `Point` and `Pattern` to the sessions' ceiling.

@@ -1,11 +1,11 @@
 [project]
 name = "coen-qc-calibrate-zapit"
-description = "The Zapit calibration's environment: the lab's open-rigs, whose Bonsai setup .bonsai\\Setup.ps1 runs."
+description = "The Zapit calibration's environment: the lab's coen-rigs, whose Bonsai setup .bonsai\\Setup.ps1 runs."
 license = "MIT"
 requires-python = ">=3.13, <3.14"
 version = "0.1.0"
 dependencies = [
-  "open-rigs",
+  "coen-rigs",
 ]
 
 [dependency-groups]
@@ -18,5 +18,5 @@ package = false
 testpaths = ["tests"]
 
 [tool.uv.sources]
-# lib-open-rigs' update-workflows moves this pin.
-open-rigs = {git = "https://github.com/Coen-Lab/lib-open-rigs", rev = "11dd53e20230bba9aa91a10d3ad92a4f49957e02"}
+# lib-coen-rigs' release wheel, the same release in every lab workflow. app-rig-setup's update-workflows moves this pin.
+coen-rigs = { url = "https://github.com/Coen-Lab/lib-coen-rigs/releases/download/v1.0.0/coen_rigs-1.0.0-py3-none-any.whl" }

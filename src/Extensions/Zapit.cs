@@ -1,6 +1,6 @@
 ﻿using Bonsai;
-using OpenRigs.Control;
-using OpenRigs.Zapit;
+using CoenRigs.Control;
+using CoenRigs.Zapit;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

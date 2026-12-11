@@ -1,5 +1,5 @@
 # Installs Bonsai and the workflow's packages into .bonsai\. This project has no rig schema of its
-# own: the workflow reads the rig's <ConfigRoot>\<RIG>\rig.yml (lib-open-rigs ReadLabRig), takes the Zapit wiring
+# own: the workflow reads the rig's <ConfigRoot>\<RIG>\rig.yml (lib-coen-rigs ReadLabRig), takes the Zapit wiring
 # from its launch properties, and writes its raw runs and stills into calibration\runs\ beside rig.yml.
 $repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $setup = Join-Path $repo '.bonsai\Setup.ps1'
