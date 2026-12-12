@@ -1,6 +1,6 @@
 # coen-qc-calibrate-zapit
 
-The Zapit stable calibrations (laser curve, camera and optics set-up) as an open-rigs workflow, `src\main.bonsai`, run only from app-rig-control's Calibrations page. Read `README.md` first; the lab's Bonsai guidance is `/bonsai-workflows` in claude-tools.
+The Zapit stable calibrations (laser curve, camera and optics set-up) as a lib-coen-rigs workflow, `src\main.bonsai`, run only from app-rig-control's Calibrations page. Read `README.md` first; the lab's Bonsai guidance is `/bonsai-workflows` in claude-tools.
 
 - Bonsai measures, app-rig-control computes: no maths in `src\Extensions` (C# 5), no fits, no volts maths. Every volts value arrives as command text from coen_rigs.zapit.
 - The scanner calibration is not here: it runs in every session workflow.

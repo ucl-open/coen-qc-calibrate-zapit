@@ -2,7 +2,7 @@
 
 Calibrates the stable parts of Zapit on a Coen Lab dome with optogenetics (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve (a power meter read by a person at each control-volts step, monthly) and the camera and optics set-up (the camera's ROI, `micronsPerPixel`, the scanner invert flags, the `.pfs` exposures), checked when the optics change. The scanner calibration is not here: it runs at the start of every session, inside the session workflow.
 
-Run it from app-rig-control's Calibrations page. It is an open-rigs project under `ExperimentControl`, which the page launches, watches and stops. It is not in the Setup page's Workflow list.
+Run it from app-rig-control's Calibrations page. It is a lib-coen-rigs project under `ExperimentControl`, which the page launches, watches and stops. It is not in the Setup page's Workflow list.
 
 **Run on BLUE-OPTO-2**, the laser curve (29 Nov to 3 Dec 2026) and the camera and optics set-up, with its NI DAQ, Basler and a power meter. Every check that needs no hardware also passes off the rig (ZapitDaq's simulated twin included).
 
