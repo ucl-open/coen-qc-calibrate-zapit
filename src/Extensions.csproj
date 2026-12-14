@@ -6,8 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CoenRigs.Control" Version="1.7.0" />
-    <PackageReference Include="CoenRigs.Zapit" Version="1.7.0" />
+    <PackageReference Include="CoenRigs.Control" Version="1.8.0" />
+    <PackageReference Include="CoenRigs.Zapit" Version="1.8.0" />
   </ItemGroup>
 
 </Project>
