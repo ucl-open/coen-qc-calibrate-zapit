@@ -200,9 +200,10 @@ namespace CoenQcCalibrateZapit
                 if (why != null) return Refuse("Pattern point " + i + ": " + why);
                 points.Add(At(n[0], n[1], n[2]));
             }
-            var steps = points.Select((p, i) => Observable.Timer(TimeSpan.FromMilliseconds(i * dwell)).Select(_ => p)).ToList();
-            steps.Add(Observable.Timer(TimeSpan.FromMilliseconds(points.Count * dwell)).Select(_ => Zero()));
-            return Observable.Merge(steps);
+            // In turn: each step waits for the one before, so a late timer lengthens a dwell and never puts a point after the zero.
+            var steps = points.Select((p, i) => Observable.Timer(TimeSpan.FromMilliseconds(i == 0 ? 0 : dwell)).Select(_ => p)).ToList();
+            steps.Add(Observable.Timer(TimeSpan.FromMilliseconds(dwell)).Select(_ => Zero()));
+            return Observable.Concat(steps);
         }
 
         IObservable<ZapitRequest> LaserCurve(string text)
