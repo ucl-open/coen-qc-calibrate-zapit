@@ -68,6 +68,16 @@ $h = Send $r 'Point' '0 0 1 50'
 Check 'Point with a hold: the point, then every line to zero' ($h.Count -eq 2 -and $h[0].Command.Kind -eq 'Point' -and $h[1].Command.Kind -eq 'Zero')
 $pat = Send $r 'Pattern' '20;-1 -1 0;1 -1 0;1 1 1'
 Check 'Pattern: each point in turn, then zero' ($pat.Count -eq 4 -and (($pat | ForEach-Object { "$($_.Command.Kind)" }) -join ' ') -eq 'Point Point Point Zero' -and $pat[2].Command.LaserVolts -eq 1)
+# A dwell far under 1 ms puts every old-style timer at 0 ms, so only running the steps in sequence keeps them in order.
+$many = '0.001;' + ((0..199 | ForEach-Object { "$($_ * 0.01) 0 0" }) -join ';')
+$inOrder = 0
+foreach ($k in 1..20) {
+    $pat = Send $r 'Pattern' $many
+    $kinds = @($pat | ForEach-Object { "$($_.Command.Kind)" })
+    $xs = @($pat | Select-Object -First 200 | ForEach-Object { [math]::Round($_.Command.GalvoXVolts / 0.01) })
+    if ($pat.Count -eq 201 -and $kinds[200] -eq 'Zero' -and @($kinds | Where-Object { $_ -eq 'Zero' }).Count -eq 1 -and ($xs -join ',') -eq ((0..199) -join ',')) { $inOrder++ }
+}
+Check 'Pattern: 200 points at a dwell under 1 ms, 20 times, always in turn and then one zero' ($inOrder -eq 20)
 Check 'Pattern: a point over the ceiling refuses the whole pattern' ((Send $r 'Pattern' '20;0 0 0;0 0 3').Count -eq 1 -and (Send $r 'Pattern' '20;0 0 0;0 0 3')[0].Refusal -match 'point 2')
 Check 'Pattern: no dwell refused' ((Send $r 'Pattern' '0 0 0')[0].Refusal -match 'Pattern takes')
 
