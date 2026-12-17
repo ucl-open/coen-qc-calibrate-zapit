@@ -109,10 +109,17 @@ namespace CoenQcCalibrateZapit
 
         public IObservable<ZapitRequest> Process(IObservable<ControlEvent> source)
         {
+            // A refusal is reported beside what runs, not through the Switch, so it never cuts a Pattern or a hold short of its zero.
             return source.Where(e => e.Kind == ControlEventKind.Command)
                 .Select(e => Handle(e.Name ?? "", (e.Arguments ?? "").Trim()))
                 .Where(r => r != null)
-                .Switch();
+                .Publish(rs => Observable.Merge(rs.OfType<Refused>().Select(r => r.Request), rs.Where(r => !(r is Refused)).Switch()));
+        }
+
+        sealed class Refused : IObservable<ZapitRequest>
+        {
+            public ZapitRequest Request;
+            public IDisposable Subscribe(IObserver<ZapitRequest> observer) { return Observable.Return(Request).Subscribe(observer); }
         }
 
         IObservable<ZapitRequest> Handle(string name, string arguments)
@@ -134,7 +141,7 @@ namespace CoenQcCalibrateZapit
 
         static IObservable<ZapitRequest> Refuse(string why)
         {
-            return Observable.Return(new ZapitRequest { Refusal = why });
+            return new Refused { Request = new ZapitRequest { Refusal = why } };
         }
 
         static double[] Numbers(string text)
