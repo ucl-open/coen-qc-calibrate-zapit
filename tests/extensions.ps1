@@ -78,6 +78,23 @@ foreach ($k in 1..20) {
     if ($pat.Count -eq 201 -and $kinds[200] -eq 'Zero' -and @($kinds | Where-Object { $_ -eq 'Zero' }).Count -eq 1 -and ($xs -join ',') -eq ((0..199) -join ',')) { $inOrder++ }
 }
 Check 'Pattern: 200 points at a dwell under 1 ms, 20 times, always in turn and then one zero' ($inOrder -eq 20)
+# A command arriving while a Pattern or a held Point runs: a refused one is reported and the run still ends at zero; a valid one takes over.
+function SendTwo($requests, $name1, $text1, $name2, $text2) {
+    $events = foreach ($pair in @(@($name1, $text1), @($name2, $text2))) {
+        $e = New-Object CoenRigs.Control.ControlEvent
+        $e.Kind = [CoenRigs.Control.ControlEventKind]::Command; $e.Name = $pair[0]; $e.Arguments = $pair[1]
+        $e
+    }
+    Items $request ($requests.Process((Obs $command $events)))
+}
+$mid = SendTwo $r 'Pattern' '20;-1 -1 1;1 -1 1;1 1 1' 'Point' '0 0 2.5'
+$sent = @($mid | Where-Object { $null -ne $_.Command })
+Check 'Pattern then a refused Point: reported, and the pattern runs on to its zero' (@($mid | Where-Object { $_.Refusal -match 'ceiling' }).Count -eq 1 -and $sent.Count -eq 4 -and "$($sent[3].Command.Kind)" -eq 'Zero')
+$mid = SendTwo $r 'Point' '0 0 1 50' 'Point' '0 zero 0'
+$sent = @($mid | Where-Object { $null -ne $_.Command })
+Check 'Point with a hold then a refused Point: reported, and the hold still ends at zero' (@($mid | Where-Object { $_.Refusal -match 'Point takes' }).Count -eq 1 -and $sent.Count -eq 2 -and "$($sent[1].Command.Kind)" -eq 'Zero')
+$mid = SendTwo $r 'Pattern' '20;-1 -1 1;1 -1 1;1 1 1' 'Point' '0.5 0 0'
+Check 'Pattern then a valid Point: the Point takes over, the rest of the pattern dropped' ($mid.Count -ge 1 -and $mid[-1].Command.GalvoXVolts -eq 0.5 -and @($mid | Where-Object { "$($_.Command.Kind)" -eq 'Zero' }).Count -eq 0)
 Check 'Pattern: a point over the ceiling refuses the whole pattern' ((Send $r 'Pattern' '20;0 0 0;0 0 3').Count -eq 1 -and (Send $r 'Pattern' '20;0 0 0;0 0 3')[0].Refusal -match 'point 2')
 Check 'Pattern: no dwell refused' ((Send $r 'Pattern' '0 0 0')[0].Refusal -match 'Pattern takes')
 
