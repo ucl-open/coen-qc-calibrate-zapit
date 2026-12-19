@@ -15,6 +15,8 @@ Bonsai/Settings/
 *.editor
 local
 .venv
+# The Extensions build stamp app-rig-setup and app-rig-control write beside the built Extensions.dll
+.bonsai/Extensions.sources.json
 
 
 # Byte-compiled / optimized / DLL files

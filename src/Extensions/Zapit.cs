@@ -11,7 +11,7 @@ using System.Reactive.Linq;
 using System.Text;
 
 // The Zapit calibration's plumbing (Bonsai measures, app-rig-control computes): the camera's settings file, the commands a person or app-rig-control sends as ZapitDaq commands, and the laser curve's
-// raw file. No maths here: every volts value is lib_zapit's, computed by app-rig-control and sent as text. This code only
+// raw file. No maths here: every volts value is coen_rigs.zapit's, computed by app-rig-control and sent as text. This code only
 // reads it, refuses what is out of range or not allowed, and files what the DAQ read. Compiled by Bonsai under C# 5.
 namespace CoenQcCalibrateZapit
 {
@@ -75,7 +75,7 @@ namespace CoenQcCalibrateZapit
     ///   LaserOff                       every line to 0 V
     /// A laser above 0 V needs TestSubject, and a Point or Pattern laser must be at least LaserOffVolts (the laser's off
     /// level, 0 or below: below it ZapitDaq would stop the workflow; below 0 V is dark, so needs no test subject) and at most
-    /// LaserCeilingVolts (the ceiling applied by lib_zapit, as volts); the staircase alone covers the laser's range, with the ceiling not applied, and is
+    /// LaserCeilingVolts (the ceiling applied by coen_rigs.zapit, as volts); the staircase alone covers the laser's range, with the ceiling not applied, and is
     /// refused when LaserCeilingVolts is 0 (ceilingMw 0, the laser disabled), before ZapitDaq would stop the workflow.
     /// </summary>
     [Combinator]
