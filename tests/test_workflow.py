@@ -9,8 +9,8 @@ from coen_rigs.rigs import workflow_lint as lint
 
 ROOT = Path(__file__).parents[1]
 W, XSI = lint.W, lint.XSI
-COMMANDS = {"Point", "Pattern", "LaserOff", "LaserCurve", "Snapshot"}
-LAUNCH = {"ConfigRoot", "SubjectId", "SessionId", "LaunchId", "Simulated", "TestSubject", "LaserCeilingVolts", "LaserOffVolts", "SamplesPerLevel"}
+COMMANDS = {"Point", "Pattern", "LaserOff", "Snapshot"}
+LAUNCH = {"ConfigRoot", "SubjectId", "SessionId", "LaunchId", "Simulated", "TestSubject", "LaserCeilingVolts", "LaserOffVolts"}
 
 
 @pytest.fixture(scope="module")
@@ -81,10 +81,10 @@ def test_the_camera_is_stock_pylon_capture_published_as_camera_zapit(wf):
 
 def test_the_dac_does_on_demand_ao_only(wf):
     # A calibration never loads a bank, arms a trial or waits on the trigger: the commands are the Extensions', which build only
-    # Point, Staircase and Zero, and ZapitDaq has no trigger terminal.
+    # Point and Zero, and ZapitDaq has no trigger terminal.
     assert wf.text.count('xsi:type="zap:ZapitDaq"') == 1 and "<zap:TriggerTerminal />" in wf.text
     code = (ROOT / "src" / "Extensions" / "Zapit.cs").read_text(encoding="utf-8")
-    assert all(kind not in code for kind in ("LoadBank", "ZapitDaqCommandKind.Arm", "ZapitDaqCommandKind.EarlyStop"))
+    assert all(kind not in code for kind in ("LoadBank", "ZapitDaqCommandKind.Arm", "ZapitDaqCommandKind.EarlyStop", "ZapitDaqCommandKind.Staircase"))
 
 
 def test_the_laser_is_fired_only_through_the_requests(wf):
@@ -95,13 +95,6 @@ def test_the_laser_is_fired_only_through_the_requests(wf):
     feeders = [lint.kind(nodes[a]) for a, b, label in edges if b == daq and label == "Source1"]
     assert feeders == ["MemberSelector"]
     assert wf.text.count('xsi:type="zc:ZapitRequests"') == 1
-
-
-def test_the_raw_curve_file_name_is_the_one_in_the_readme():
-    code = (ROOT / "src" / "Extensions" / "Zapit.cs").read_text(encoding="utf-8")
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for name in ("staircase_volts.csv", "Zapit-LaserCurve.csv", "step,volts,reading"):
-        assert name in code and name in readme
 
 
 def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):

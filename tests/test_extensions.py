@@ -11,7 +11,7 @@ ROOT = Path(__file__).parents[1]
 
 
 @pytest.mark.skipif(shutil.which("dotnet") is None or shutil.which("powershell") is None, reason="needs dotnet and Windows PowerShell")
-def test_the_wiring_the_requests_and_the_laser_curve_file(tmp_path):
+def test_the_camera_file_and_the_requests(tmp_path):
     build = subprocess.run(["dotnet", "build", str(ROOT / "src" / "Extensions.csproj"), "-p:LangVersion=5", "-o", str(tmp_path),
                             "--source", "https://api.nuget.org/v3/index.json", "--source", str(ROOT / ".venv" / "Lib" / "site-packages" / "coen_rigs" / "packages")],
                            capture_output=True, text=True)
