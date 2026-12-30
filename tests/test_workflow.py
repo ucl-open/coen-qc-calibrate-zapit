@@ -9,7 +9,7 @@ from coen_rigs.rigs import workflow_lint as lint
 
 ROOT = Path(__file__).parents[1]
 W, XSI = lint.W, lint.XSI
-COMMANDS = {"Point", "Pattern", "LaserOff", "Snapshot"}
+COMMANDS = {"Point", "Pattern", "MaskingLight", "LaserOff", "Snapshot"}
 LAUNCH = {"ConfigRoot", "SubjectId", "SessionId", "LaunchId", "Simulated", "TestSubject", "LaserCeilingVolts", "LaserOffVolts"}
 
 

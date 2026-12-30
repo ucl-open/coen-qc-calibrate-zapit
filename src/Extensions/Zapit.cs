@@ -67,6 +67,8 @@ namespace CoenQcCalibrateZapit
     ///   Point x y laser [holdMs]       galvo X and Y volts and the laser's control volts, held (point mode, zap site);
     ///                                  holdMs above 0 ends it with laser and LED at 0 V after that long
     ///   Pattern dwellMs;x y laser;...  each point in turn for dwellMs, then every line to 0 V (check pattern)
+    ///   MaskingLight volts [holdMs]    the masking LED at volts (above 0, at most MaxLedVolts), galvos at 0 V and the laser at
+    ///                                  its off level (dark, so no test subject); holdMs ends it as Point's does
     ///   LaserOff                       every line to 0 V
     /// A laser above 0 V needs TestSubject, and a Point or Pattern laser must be at least LaserOffVolts (the laser's off
     /// level, 0 or below: below it ZapitDaq would stop the workflow; below 0 V is dark, so needs no test subject) and at most
@@ -74,12 +76,13 @@ namespace CoenQcCalibrateZapit
     /// </summary>
     [Combinator]
     [WorkflowElementCategory(ElementCategory.Transform)]
-    [Description("Turns the Point, Pattern and LaserOff commands into ZapitDaq commands.")]
+    [Description("Turns the Point, Pattern, MaskingLight and LaserOff commands into ZapitDaq commands.")]
     public class ZapitRequests
     {
         const double MaxVolts = 10;
         const int MaxPatternPoints = 200;
         const double MaxDwellMs = 60000;
+        const double MaxLedVolts = 5;
 
         [Description("Whether the subject is the lab's test mouse: without it no laser above 0 V is fired.")]
         public bool TestSubject { get; set; }
@@ -112,6 +115,7 @@ namespace CoenQcCalibrateZapit
                 case "LaserOff": return Observable.Return(Zero());
                 case "Point": return Point(arguments);
                 case "Pattern": return Pattern(arguments);
+                case "MaskingLight": return MaskingLight(arguments);
                 default: return null;
             }
         }
@@ -165,10 +169,30 @@ namespace CoenQcCalibrateZapit
                 return Refuse("Point takes galvo X volts, galvo Y volts, the laser's volts and optionally a hold in ms, not '" + text + "'");
             var why = Check(n[0], n[1], n[2]);
             if (why != null) return Refuse("Point: " + why);
-            var hold = n.Length == 4 ? n[3] : 0;
-            if (hold < 0 || hold > MaxDwellMs) return Refuse("Point: the hold is not between 0 and " + MaxDwellMs.ToString(CultureInfo.InvariantCulture) + " ms");
-            var point = Observable.Return(At(n[0], n[1], n[2]));
-            return hold > 0 ? point.Concat(Observable.Timer(TimeSpan.FromMilliseconds(hold)).Select(_ => Zero())) : point;
+            return Held("Point", At(n[0], n[1], n[2]), n.Length == 4 ? n[3] : 0);
+        }
+
+        // The point, then (holdMs above 0) every line to 0 V after that long.
+        static IObservable<ZapitRequest> Held(string command, ZapitRequest point, double hold)
+        {
+            if (hold < 0 || hold > MaxDwellMs) return Refuse(command + ": the hold is not between 0 and " + MaxDwellMs.ToString(CultureInfo.InvariantCulture) + " ms");
+            var start = Observable.Return(point);
+            return hold > 0 ? start.Concat(Observable.Timer(TimeSpan.FromMilliseconds(hold)).Select(_ => Zero())) : start;
+        }
+
+        IObservable<ZapitRequest> MaskingLight(string text)
+        {
+            var n = Numbers(text);
+            if (n == null || (n.Length != 1 && n.Length != 2))
+                return Refuse("MaskingLight takes the LED's volts and optionally a hold in ms, not '" + text + "'");
+            if (!(n[0] > 0) || n[0] > MaxLedVolts)
+                return Refuse("MaskingLight: the LED's volts are not above 0 and at most " + MaxLedVolts.ToString(CultureInfo.InvariantCulture) + " V");
+            // Dark: galvos at 0 V and the laser at its off level, which Check also holds to a level ZapitDaq takes.
+            var why = Check(0, 0, LaserOffVolts);
+            if (why != null) return Refuse("MaskingLight: " + why);
+            var point = At(0, 0, LaserOffVolts);
+            point.Command.LedVolts = n[0];
+            return Held("MaskingLight", point, n.Length == 2 ? n[1] : 0);
         }
 
         IObservable<ZapitRequest> Pattern(string text)

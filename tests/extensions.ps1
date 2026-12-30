@@ -1,5 +1,5 @@
 ﻿# Checks src\Extensions without the rig: the
-# camera's settings file (a missing one refused), ZapitRequests (Point, Pattern and LaserOff as ZapitDaq commands, and
+# camera's settings file (a missing one refused), ZapitRequests (Point, Pattern, MaskingLight and LaserOff as ZapitDaq commands, and
 # every refusal: no test subject, over the ceiling, a bad number), and a Point at the laser's off level on ZapitDaq's simulated twin.
 # Run by tests\test_extensions.py (pytest), which builds the extension into -Bin with its packages. Exit 0 when every check passes.
 param([Parameter(Mandatory = $true)][string]$Bin)
@@ -66,6 +66,27 @@ Check 'a command that is not the calibration''s is passed over' ((Send $r 'Snaps
 Check 'LaserCurve, the retired photodiode staircase, is passed over' ((Send $r 'LaserCurve' 'zapit-laser/run1').Count -eq 0)
 $h = Send $r 'Point' '0 0 1 50'
 Check 'Point with a hold: the point, then every line to zero' ($h.Count -eq 2 -and $h[0].Command.Kind -eq 'Point' -and $h[1].Command.Kind -eq 'Zero')
+function SendTwo($requests, $name1, $text1, $name2, $text2) {
+    $events = foreach ($pair in @(@($name1, $text1), @($name2, $text2))) {
+        $e = New-Object CoenRigs.Control.ControlEvent
+        $e.Kind = [CoenRigs.Control.ControlEventKind]::Command; $e.Name = $pair[0]; $e.Arguments = $pair[1]
+        $e
+    }
+    Items $request ($requests.Process((Obs $command $events)))
+}
+# MaskingLight is a Point with the galvos at 0 V, the laser at the off level and the LED at the volts; its hold is Point's.
+$m = Send (New-Requests $false 0 -0.04) 'MaskingLight' '5'
+Check 'MaskingLight: a Point with galvos at 0, the laser at its off level, the LED at the volts (no test subject, ceiling 0)' ($m.Count -eq 1 -and $null -eq $m[0].Refusal -and "$($m[0].Command.Kind) $($m[0].Command.GalvoXVolts) $($m[0].Command.GalvoYVolts) $($m[0].Command.LaserVolts) $($m[0].Command.LedVolts)" -eq 'Point 0 0 -0.04 5')
+$m = Send $r 'MaskingLight' '2.5 50'
+Check 'MaskingLight with a hold: the point, then every line to zero' ($m.Count -eq 2 -and $m[0].Command.LedVolts -eq 2.5 -and $m[1].Command.Kind -eq 'Zero')
+$mid = SendTwo $r 'MaskingLight' '5 50' 'MaskingLight' '5 zero'
+Check 'MaskingLight with a hold then a refused one: reported, and the hold still ends at zero' (@($mid | Where-Object { $_.Refusal -match 'MaskingLight takes' }).Count -eq 1 -and @($mid | Where-Object { $null -ne $_.Command }).Count -eq 2)
+$mid = SendTwo $r 'MaskingLight' '5 50' 'Point' '0.5 0 0'
+Check 'MaskingLight then a valid Point: the Point takes over, no zero' ($mid[-1].Command.GalvoXVolts -eq 0.5 -and $mid[-1].Command.LedVolts -eq 0 -and @($mid | Where-Object { "$($_.Command.Kind)" -eq 'Zero' }).Count -eq 0)
+foreach ($bad in @(@('', 'takes'), @('1 2 3', 'takes'), @('five', 'takes'), @('0', 'LED'), @('-1', 'LED'), @('5.01', 'LED'), @('5 -1', 'hold'), @('5 60001', 'hold'))) {
+    Check "MaskingLight: '$($bad[0])' refused ($($bad[1]))" ((Send $r 'MaskingLight' $bad[0])[0].Refusal -match $bad[1])
+}
+Check 'MaskingLight: an off level above 0 V refused' ((Send (New-Requests $true 2 0.1) 'MaskingLight' '5')[0].Refusal -match 'off level')
 $pat = Send $r 'Pattern' '20;-1 -1 0;1 -1 0;1 1 1'
 Check 'Pattern: each point in turn, then zero' ($pat.Count -eq 4 -and (($pat | ForEach-Object { "$($_.Command.Kind)" }) -join ' ') -eq 'Point Point Point Zero' -and $pat[2].Command.LaserVolts -eq 1)
 # A dwell far under 1 ms puts every old-style timer at 0 ms, so only running the steps in sequence keeps them in order.
@@ -79,14 +100,6 @@ foreach ($k in 1..20) {
 }
 Check 'Pattern: 200 points at a dwell under 1 ms, 20 times, always in turn and then one zero' ($inOrder -eq 20)
 # A command arriving while a Pattern or a held Point runs: a refused one is reported and the run still ends at zero; a valid one takes over.
-function SendTwo($requests, $name1, $text1, $name2, $text2) {
-    $events = foreach ($pair in @(@($name1, $text1), @($name2, $text2))) {
-        $e = New-Object CoenRigs.Control.ControlEvent
-        $e.Kind = [CoenRigs.Control.ControlEventKind]::Command; $e.Name = $pair[0]; $e.Arguments = $pair[1]
-        $e
-    }
-    Items $request ($requests.Process((Obs $command $events)))
-}
 $mid = SendTwo $r 'Pattern' '20;-1 -1 1;1 -1 1;1 1 1' 'Point' '0 0 2.5'
 $sent = @($mid | Where-Object { $null -ne $_.Command })
 Check 'Pattern then a refused Point: reported, and the pattern runs on to its zero' (@($mid | Where-Object { $_.Refusal -match 'ceiling' }).Count -eq 1 -and $sent.Count -eq 4 -and "$($sent[3].Command.Kind)" -eq 'Zero')

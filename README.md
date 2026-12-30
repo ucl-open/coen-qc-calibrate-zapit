@@ -27,6 +27,7 @@ All are sent as text to the experiment controller. A refused command is reported
 | --- | --- | --- |
 | `Point` | `x y laser [holdMs]` (volts) | Holds the beam at galvo X, Y volts with the laser's control volts. Point mode and Zap Site are both this, at the aiming and the stimulus volts. With `holdMs` every line goes to 0 V after it. |
 | `Pattern` | `dwellMs;x y laser;x y laser;...` | Walks the beam through the points (a check pattern for the invert flags and the scale), each for the dwell, then every line to 0 V. |
+| `MaskingLight` | `volts [holdMs]` | Holds the masking LED at the volts (above 0, at most 5 V) with the galvos at 0 V and the laser at `LaserOffVolts`, so dark and with no `TestSubject`, to measure the LED's power with a meter. With `holdMs` every line goes to 0 V after it; `LaserOff` ends it. Needs lib-coen-rigs' `ZapitDaqCommand.LedVolts`. |
 | `LaserOff` | | Every line to 0 V. |
 | `Snapshot` | `zapit-optics\<run>\<still>` | Saves the camera's latest frame, lossless, as `calibration\runs\<text>.png` beside rig.yml, for the `micronsPerPixel` check. |
 
