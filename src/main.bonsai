@@ -260,6 +260,7 @@
                 <Property Name="GalvoXChannel" Selector="Zapit.GalvoXChannelPath" />
                 <Property Name="GalvoYChannel" Selector="Zapit.GalvoYChannelPath" />
                 <Property Name="LaserChannel" Selector="Zapit.LaserChannelPath" />
+                <Property Name="LedChannel" Selector="Zapit.LedChannelPath" />
                 <Property Name="PhotodiodeChannel" Selector="Zapit.PhotodiodeChannelPath" />
                 <Property Name="SampleRate" Selector="Zapit.SampleRate" />
                 <Property Name="CeilingMw" Selector="Zapit.LaserCeilingMw" />
@@ -277,6 +278,7 @@
                 <zap:GalvoXChannel />
                 <zap:GalvoYChannel />
                 <zap:LaserChannel />
+                <zap:LedChannel />
                 <zap:PhotodiodeChannel />
                 <zap:PhotodiodeTerminalConfiguration>Rse</zap:PhotodiodeTerminalConfiguration>
                 <zap:TriggerTerminal />

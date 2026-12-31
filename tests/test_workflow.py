@@ -128,7 +128,7 @@ def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
     # rig.yml through RigConfigs: the camera's serial number from its camera entry Camera-Zapit (a PylonCamera), the calibration .pfs
     # and ZapitDaq's channels (full paths from the rig model) from the zapit block, photodiodeChannel as its photodiode channel.
     for selector in ("Item1.Settings.SerialNumber", "Item2.Zapit.CalibrationPfsPath", "Zapit.GalvoXChannelPath", "Zapit.GalvoYChannelPath",
-                     "Zapit.LaserChannelPath", "Zapit.SampleRate"):
+                     "Zapit.LaserChannelPath", "Zapit.LedChannelPath", "Zapit.SampleRate"):
         assert f'Selector="{selector}"' in wf.text
     assert re.search(r'xsi:type="orc:RigDevice">\s*<orc:Name>Camera-Zapit</orc:Name>\s*</Combinator>\s*</Expression>\s*'
                      r'<Expression xsi:type="Combinator">\s*<Combinator xsi:type="\w+:PylonCameraEntry" />', wf.text)
