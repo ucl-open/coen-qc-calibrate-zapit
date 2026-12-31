@@ -12,7 +12,7 @@
                  xmlns:zap="clr-namespace:CoenRigs.Zapit;assembly=CoenRigs.Zapit"
                  xmlns:zc="clr-namespace:CoenQcCalibrateZapit;assembly=Extensions"
                  xmlns="https://bonsai-rx.org/2018/workflow">
-  <Description>The stable Zapit calibrations on a rig with Zapit (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve, and the camera and optics set-up. It measures and drives only: app-rig-control computes every volts value (coen_rigs.zapit) and fits the curve. The scanner calibration is not here: it runs in every session workflow. Everything is a command (Point, Pattern, LaserOff, Snapshot): a person aims the beam or checks the pattern with the live Zapit camera in view, or app-rig-control holds each laser curve step with Point while a person types the power meter's reading; Snapshot saves the camera's frame as calibration\runs\&lt;text&gt;.png for a micronsPerPixel check. ZapitDaq (CoenRigs.Zapit) drives the NI DAQ with on-demand AO only: no trigger, no bank, never a trial. The laser is fired only with TestSubject (the lab's test mouse), at most LaserCeilingVolts. The camera is stock PylonCapture with the calibration settings file (fixed exposure, free running), streamed to app-rig-control as Camera-Zapit. The Behavior board and its clock are the lab's pieces, as in every calibration; a calibration has no experiment folder (NoExperimentFolder). Ready once the board's time is read and the camera's first frame arrives.</Description>
+  <Description>The stable Zapit calibrations on a rig with Zapit (BLUE-OPTO-1 and BLUE-OPTO-2): the laser power curve, and the camera and optics set-up. It measures and drives only: app-rig-control computes every volts value (coen_rigs.zapit) and fits the curve. The scanner calibration is not here: it runs in every session workflow. Everything is a command (Point, Pattern, MaskingLight, LaserOff, Snapshot): a person aims the beam or checks the pattern with the live Zapit camera in view, or app-rig-control holds each laser curve step with Point while a person types the power meter's reading; Snapshot saves the camera's frame as calibration\runs\&lt;text&gt;.png for a micronsPerPixel check. ZapitDaq (CoenRigs.Zapit) drives the NI DAQ with on-demand AO only: no trigger, no bank, never a trial. The laser is fired only with TestSubject (the lab's test mouse), at most LaserCeilingVolts. The camera is stock PylonCapture with the calibration settings file (fixed exposure, free running), streamed to app-rig-control as Camera-Zapit. The Behavior board and its clock are the lab's pieces, as in every calibration; a calibration has no experiment folder (NoExperimentFolder). Ready once the board's time is read, its lines are in pulse mode and the camera's first frame arrives.</Description>
   <Workflow>
     <Nodes>
       <Expression xsi:type="ExternalizedMapping">
@@ -31,7 +31,7 @@
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Initialization</Name>
-        <Description>The experiment controller (CoenRigs.Control, ExperimentControl) over TCP 5561, which the rig agent relays. Its commands are the calibration's: Point, Pattern and LaserOff are handled by ZapitRequests, Snapshot by the Snapshots group. Reports Recording at Go.</Description>
+        <Description>The experiment controller (CoenRigs.Control, ExperimentControl) over TCP 5561, which the rig agent relays. Its commands are the calibration's: Point, Pattern, MaskingLight and LaserOff are handled by ZapitRequests, Snapshot by the Snapshots group. Reports Recording at Go.</Description>
         <Workflow>
           <Nodes>
             <Expression xsi:type="ExternalizedMapping">
@@ -53,6 +53,10 @@
                 <Command>
                   <Name>Pattern</Name>
                   <Description>Walks the beam through a check pattern, each point for the dwell, then every line to 0 V. Text: the dwell in ms, then x y laser for each point, all separated by semicolons, such as 500;-1 -1 0;1 -1 0;1 1 0;-1 1 0.</Description>
+                </Command>
+                <Command>
+                  <Name>MaskingLight</Name>
+                  <Description>Lights the masking light as a trial does, with the beam dark (galvos at 0 V, the laser at its off level, so no test subject is needed): the Behavior board's ZapitTrigger line high, timed by the board, and the DAQ's LED line at the volts. Text: the LED's volts, above 0 and at most 5, and a hold in ms, 1 to 60000, after which the light goes out and every line to 0 V, such as 5 60000. LaserOff ends it.</Description>
                 </Command>
                 <Command>
                   <Name>LaserOff</Name>
@@ -87,11 +91,11 @@
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Hardware</Name>
-        <Description>The lab's device pieces, as in a session (lib-coen-rigs building-blocks): the Ready gate (ReadyGate), the behavior board BehaviorBoard-Main on rig.yml's port (BehaviorBoard, which clears any ZapitTrigger line however the workflow stops) and its time, read and never set (ClockFromBoard, SetClock false). Ready once the board's time is read (HarpClockRead) and the Zapit camera's first frame has arrived (CalibrationReady, this workflow's own stage, announced by Camera-Zapit, ReadyGate's WorkflowStages). The NI DAQ is ZapitDaq, in Calibration.</Description>
+        <Description>The lab's device pieces, as in a session (lib-coen-rigs building-blocks): the Ready gate (ReadyGate), the behavior board BehaviorBoard-Main on rig.yml's port (BehaviorBoard) and its time, read and never set (ClockFromBoard, SetClock false), its pulsed lines (PulseOutputs) and the ZapitTrigger line, which lights the masking light (ZapitTriggerLine): in pulse mode, so the board puts the light out itself. Ready once the board's time is read (HarpClockRead), its lines are in pulse mode (PulsesEnabled) and the Zapit camera's first frame has arrived (CalibrationReady, this workflow's own stage, announced by Camera-Zapit, ReadyGate's WorkflowStages). The NI DAQ is ZapitDaq, in Calibration.</Description>
         <Workflow>
           <Nodes>
             <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:ReadyGate.bonsai">
-              <PieceStages>HarpClockRead</PieceStages>
+              <PieceStages>HarpClockRead, PulsesEnabled</PieceStages>
               <WorkflowStages>CalibrationReady</WorkflowStages>
             </Expression>
             <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:BehaviorBoard.bonsai">
@@ -104,6 +108,15 @@
               <SetClock>false</SetClock>
               <BoardDataSubjectName>BehaviorBoard-Main.Data</BoardDataSubjectName>
               <BoardCommandsSubjectName>BehaviorBoard-Main.Commands</BoardCommandsSubjectName>
+            </Expression>
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:PulseOutputs.bonsai">
+              <Board>BehaviorBoard-Main</Board>
+              <BoardCommandsSubjectName>BehaviorBoard-Main.Commands</BoardCommandsSubjectName>
+              <BoardDataSubjectName>BehaviorBoard-Main.Data</BoardDataSubjectName>
+              <BoardTriggerCalibratedPulseSubjectName>BehaviorBoard-Main.TriggerCalibratedPulse</BoardTriggerCalibratedPulseSubjectName>
+            </Expression>
+            <Expression xsi:type="IncludeWorkflow" Path="CoenRigs.Devices:ZapitTriggerLine.bonsai">
+              <Board>BehaviorBoard-Main</Board>
             </Expression>
           </Nodes>
           <Edges />
@@ -205,7 +218,7 @@
       </Expression>
       <Expression xsi:type="GroupWorkflow">
         <Name>Calibration</Name>
-        <Description>The calibration commands. ZapitRequests turns Point, Pattern and LaserOff into ZapitDaq commands (what it refuses is reported as the refused metric, never an error), ZapitDaq drives the NI DAQ from the rig's wiring (rig.yml's zapit block) with on-demand AO, and each event it reports is the daq metric. No fit and no volts maths here.</Description>
+        <Description>The calibration commands. ZapitRequests turns Point, Pattern, MaskingLight and LaserOff into ZapitDaq commands (what it refuses is reported as the refused metric, never an error), ZapitDaq drives the NI DAQ from the rig's wiring (rig.yml's zapit block) with on-demand AO, and each event it reports is the daq metric. MaskingLight also raises the ZapitTrigger line for its hold, as a trial does (MaskingLightWrites, to the board's Commands). The controller's stop is a LaserOff first, its line low too, in the 0.5 s stop delay declared here. No fit and no volts maths here.</Description>
         <Workflow>
           <Nodes>
             <Expression xsi:type="ExternalizedMapping">
@@ -217,6 +230,7 @@
             <Expression xsi:type="Combinator">
               <Combinator xsi:type="zc:ZapitRequests">
                 <zc:TestSubject>false</zc:TestSubject>
+                <zc:LightLine>None</zc:LightLine>
                 <zc:LaserCeilingVolts>0</zc:LaserCeilingVolts>
                 <zc:LaserOffVolts>0</zc:LaserOffVolts>
               </Combinator>
@@ -287,6 +301,29 @@
               <Property Name="LaserCeilingVolts" />
               <Property Name="LaserOffVolts" />
             </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>ZapitTriggerLine</Name>
+            </Expression>
+            <Expression xsi:type="PropertyMapping">
+              <PropertyMappings>
+                <Property Name="LightLine" />
+              </PropertyMappings>
+            </Expression>
+            <Expression xsi:type="Combinator">
+              <Combinator xsi:type="zc:MaskingLightWrites" />
+            </Expression>
+            <Expression xsi:type="MulticastSubject">
+              <Name>BehaviorBoard-Main.Commands</Name>
+            </Expression>
+            <Expression xsi:type="Combinator">
+              <Description>The 0.5 s stop delay that makes the controller send Stopping, which ZapitRequests takes as a LaserOff: every volt to zero and the masking light's line low before the workflow ends.</Description>
+              <Combinator xsi:type="orcl:DeclareControls">
+                <orcl:Piece>ZapitCalibration</orcl:Piece>
+                <orcl:Parameters />
+                <orcl:Commands />
+                <orcl:StopDelaySeconds>0.5</orcl:StopDelaySeconds>
+              </Combinator>
+            </Expression>
           </Nodes>
           <Edges>
             <Edge From="1" To="2" Label="Source1" />
@@ -304,6 +341,10 @@
             <Edge From="12" To="13" Label="Source1" />
             <Edge From="14" To="2" Label="Source3" />
             <Edge From="14" To="11" Label="Source4" />
+            <Edge From="15" To="16" Label="Source1" />
+            <Edge From="16" To="2" Label="Source4" />
+            <Edge From="2" To="17" Label="Source1" />
+            <Edge From="17" To="18" Label="Source1" />
           </Edges>
         </Workflow>
       </Expression>

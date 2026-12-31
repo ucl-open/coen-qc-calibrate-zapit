@@ -9,7 +9,7 @@ from coen_rigs.rigs import workflow_lint as lint
 
 ROOT = Path(__file__).parents[1]
 W, XSI = lint.W, lint.XSI
-COMMANDS = {"Point", "Pattern", "LaserOff", "Snapshot"}
+COMMANDS = {"Point", "Pattern", "MaskingLight", "LaserOff", "Snapshot"}
 LAUNCH = {"ConfigRoot", "SubjectId", "SessionId", "LaunchId", "Simulated", "TestSubject", "LaserCeilingVolts", "LaserOffVolts"}
 
 
@@ -95,6 +95,33 @@ def test_the_laser_is_fired_only_through_the_requests(wf):
     feeders = [lint.kind(nodes[a]) for a, b, label in edges if b == daq and label == "Source1"]
     assert feeders == ["MemberSelector"]
     assert wf.text.count('xsi:type="zc:ZapitRequests"') == 1
+
+
+def test_the_masking_light_is_lit_by_the_board_s_trigger_line_in_pulse_mode(wf):
+    # 30 Dec 2026: the ZapitTrigger line lights it, not the DAQ's LED line alone. In pulse mode before Ready (PulseOutputs), so the
+    # board ends it; written only from ZapitRequests' requests, the line itself from rig.yml's wiring.
+    pieces = [n.get("Path") for n in wf.root.iter(W + "Expression") if n.get(XSI) == "IncludeWorkflow"]
+    assert lint.PULSE_OUTPUTS in pieces and lint.ZAPIT_TRIGGER_LINE in pieces
+    assert "PulsesEnabled" in dict(lint.hardware(wf))[lint.READY_GATE]["PieceStages"]
+    nodes, edges = lint.nodes_and_edges(next(n for n in lint.nodes_and_edges(lint.child(wf.root, W + "Workflow"))[0]
+                                              if n.findtext(W + "Name") == "Calibration").find(W + "Workflow"))
+
+    def into(k, label="Source1"):
+        (a,) = [a for a, b, where in edges if b == k and where == label]
+        return a
+
+    (board,) = [i for i, n in enumerate(nodes) if n.get(XSI) == "MulticastSubject" and n.findtext(W + "Name") == "BehaviorBoard-Main.Commands"]
+    writes = into(board)
+    assert lint.kind(nodes[writes]).endswith("MaskingLightWrites") and lint.kind(nodes[into(writes)]).endswith("ZapitRequests")
+    mapping = into(into(writes), "Source4")
+    assert [p.get("Name") for p in nodes[mapping].iter(W + "Property")] == ["LightLine"]
+    assert nodes[into(mapping)].findtext(W + "Name") == "ZapitTriggerLine"
+
+
+def test_a_stop_reaches_the_requests_before_the_workflow_ends(wf):
+    # Without a stop delay the controller sends no Stopping, and the masking light's line would stay high for its time.
+    (declared,) = [n for n in wf.root.iter(W + "Combinator") if n.get(XSI) == "orcl:DeclareControls"]
+    assert float(declared.findtext("{clr-namespace:CoenRigs.Control;assembly=CoenRigs.Control}StopDelaySeconds")) >= 0.5
 
 
 def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
