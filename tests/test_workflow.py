@@ -97,6 +97,27 @@ def test_the_laser_is_fired_only_through_the_requests(wf):
     assert wf.text.count('xsi:type="zc:ZapitRequests"') == 1
 
 
+def test_the_masking_light_is_lit_by_the_board_s_trigger_line_in_pulse_mode(wf):
+    # 30 Dec 2026: the ZapitTrigger line lights it, not the DAQ's LED line alone. In pulse mode before Ready (PulseOutputs), so the
+    # board ends it; written only from ZapitRequests' requests, the line itself from rig.yml's wiring.
+    pieces = [n.get("Path") for n in wf.root.iter(W + "Expression") if n.get(XSI) == "IncludeWorkflow"]
+    assert lint.PULSE_OUTPUTS in pieces and lint.ZAPIT_TRIGGER_LINE in pieces
+    assert "PulsesEnabled" in dict(lint.hardware(wf))[lint.READY_GATE]["PieceStages"]
+    nodes, edges = lint.nodes_and_edges(next(n for n in lint.nodes_and_edges(lint.child(wf.root, W + "Workflow"))[0]
+                                              if n.findtext(W + "Name") == "Calibration").find(W + "Workflow"))
+
+    def into(k, label="Source1"):
+        (a,) = [a for a, b, where in edges if b == k and where == label]
+        return a
+
+    (board,) = [i for i, n in enumerate(nodes) if n.get(XSI) == "MulticastSubject" and n.findtext(W + "Name") == "BehaviorBoard-Main.Commands"]
+    writes = into(board)
+    assert lint.kind(nodes[writes]).endswith("MaskingLightWrites") and lint.kind(nodes[into(writes)]).endswith("ZapitRequests")
+    mapping = into(into(writes), "Source4")
+    assert [p.get("Name") for p in nodes[mapping].iter(W + "Property")] == ["LightLine"]
+    assert nodes[into(mapping)].findtext(W + "Name") == "ZapitTriggerLine"
+
+
 def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
     # rig.yml through RigConfigs: the camera's serial number from its camera entry Camera-Zapit (a PylonCamera), the calibration .pfs
     # and ZapitDaq's channels (full paths from the rig model) from the zapit block, photodiodeChannel as its photodiode channel.
