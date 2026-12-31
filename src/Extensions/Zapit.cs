@@ -72,12 +72,12 @@ namespace CoenQcCalibrateZapit
     /// The calibration commands as ZapitDaq commands. A newer command replaces one still running (a pattern), and a refusal
     /// is a request with a reason, not an error: a mistyped command must not end the run.
     ///   Point x y laser [holdMs]       galvo X and Y volts and the laser's control volts, held (point mode, zap site);
-    ///                                  holdMs above 0 ends it with laser and LED at 0 V after that long
+    ///                                  holdMs above 0 ends it with every line to 0 V after that long
     ///   Pattern dwellMs;x y laser;...  each point in turn for dwellMs, then every line to 0 V (check pattern)
-    ///   MaskingLight volts holdMs      the masking light as a trial lights it, for holdMs (1 to MaxDwellMs): the ZapitTrigger
-    ///                                  line high (MaskingLightWrites; seen to light it on BLUE-OPTO-2, 30 Dec 2026) and the DAQ's LED line
-    ///                                  at volts (above 0, at most MaxLedVolts), galvos at 0 V and the laser at its off level (dark, so
-    ///                                  no test subject). Refused where rig.yml wires no ZapitTrigger (LightLine None)
+    ///   MaskingLight holdMs            the masking light as a trial lights it, for holdMs (1 to MaxDwellMs): the ZapitTrigger
+    ///                                  line high (MaskingLightWrites; seen to light it on BLUE-OPTO-2, 30 Dec 2026), galvos at 0 V and
+    ///                                  the laser at its off level (dark, so no test subject). Refused where rig.yml wires no
+    ///                                  ZapitTrigger (LightLine None)
     ///   LaserOff                       every line to 0 V
     /// A laser above 0 V needs TestSubject, and a Point or Pattern laser must be at least LaserOffVolts (the laser's off
     /// level, 0 or below: below it ZapitDaq would stop the workflow; below 0 V is dark, so needs no test subject) and at most
@@ -91,7 +91,6 @@ namespace CoenQcCalibrateZapit
         const double MaxVolts = 10;
         const int MaxPatternPoints = 200;
         const double MaxDwellMs = 60000;
-        const double MaxLedVolts = 5;
 
         [Description("Whether the subject is the lab's test mouse: without it no laser above 0 V is fired.")]
         public bool TestSubject { get; set; }
@@ -197,23 +196,20 @@ namespace CoenQcCalibrateZapit
         IObservable<ZapitRequest> MaskingLight(string text)
         {
             var n = Numbers(text);
-            if (n == null || n.Length != 2)
-                return Refuse("MaskingLight takes the LED's volts and a hold in ms, not '" + text + "'");
+            if (n == null || n.Length != 1)
+                return Refuse("MaskingLight takes a hold in ms, not '" + text + "'");
             if (LightLine == DigitalOutputs.None)
                 return Refuse("MaskingLight: rig.yml's wiring has no ZapitTrigger, the line that lights it");
-            if (!(n[0] > 0) || n[0] > MaxLedVolts)
-                return Refuse("MaskingLight: the LED's volts are not above 0 and at most " + MaxLedVolts.ToString(CultureInfo.InvariantCulture) + " V");
             // Always timed, so the board can put the light out itself.
-            if (n[1] < 1 || n[1] > MaxDwellMs)
+            if (n[0] < 1 || n[0] > MaxDwellMs)
                 return Refuse("MaskingLight: the hold is not between 1 and " + MaxDwellMs.ToString(CultureInfo.InvariantCulture) + " ms");
             // Dark: galvos at 0 V and the laser at its off level, which Check also holds to a level ZapitDaq takes.
             var why = Check(0, 0, LaserOffVolts);
             if (why != null) return Refuse("MaskingLight: " + why);
             var point = At(0, 0, LaserOffVolts);
-            point.Command.LedVolts = n[0];
             point.LightLine = LightLine;
-            point.LightMs = (int)Math.Round(n[1]);
-            return Held("MaskingLight", point, n[1]);
+            point.LightMs = (int)Math.Round(n[0]);
+            return Held("MaskingLight", point, n[0]);
         }
 
         IObservable<ZapitRequest> Pattern(string text)

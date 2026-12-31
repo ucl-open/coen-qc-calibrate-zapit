@@ -98,7 +98,7 @@ def test_the_laser_is_fired_only_through_the_requests(wf):
 
 
 def test_the_masking_light_is_lit_by_the_board_s_trigger_line_in_pulse_mode(wf):
-    # 30 Dec 2026: the ZapitTrigger line lights it, not the DAQ's LED line alone. In pulse mode before Ready (PulseOutputs), so the
+    # 30 Dec 2026: the ZapitTrigger line lights it. In pulse mode before Ready (PulseOutputs), so the
     # board ends it; written only from ZapitRequests' requests, the line itself from rig.yml's wiring.
     pieces = [n.get("Path") for n in wf.root.iter(W + "Expression") if n.get(XSI) == "IncludeWorkflow"]
     assert lint.PULSE_OUTPUTS in pieces and lint.ZAPIT_TRIGGER_LINE in pieces
@@ -128,7 +128,7 @@ def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
     # rig.yml through RigConfigs: the camera's serial number from its camera entry Camera-Zapit (a PylonCamera), the calibration .pfs
     # and ZapitDaq's channels (full paths from the rig model) from the zapit block, photodiodeChannel as its photodiode channel.
     for selector in ("Item1.Settings.SerialNumber", "Item2.Zapit.CalibrationPfsPath", "Zapit.GalvoXChannelPath", "Zapit.GalvoYChannelPath",
-                     "Zapit.LaserChannelPath", "Zapit.LedChannelPath", "Zapit.SampleRate"):
+                     "Zapit.LaserChannelPath", "Zapit.SampleRate"):
         assert f'Selector="{selector}"' in wf.text
     assert re.search(r'xsi:type="orc:RigDevice">\s*<orc:Name>Camera-Zapit</orc:Name>\s*</Combinator>\s*</Expression>\s*'
                      r'<Expression xsi:type="Combinator">\s*<Combinator xsi:type="\w+:PylonCameraEntry" />', wf.text)

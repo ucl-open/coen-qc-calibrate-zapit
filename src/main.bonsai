@@ -56,7 +56,7 @@
                 </Command>
                 <Command>
                   <Name>MaskingLight</Name>
-                  <Description>Lights the masking light as a trial does, with the beam dark (galvos at 0 V, the laser at its off level, so no test subject is needed): the Behavior board's ZapitTrigger line high, timed by the board, and the DAQ's LED line at the volts. Text: the LED's volts, above 0 and at most 5, and a hold in ms, 1 to 60000, after which the light goes out and every line to 0 V, such as 5 60000. LaserOff ends it.</Description>
+                  <Description>Lights the masking light as a trial does, with the beam dark (galvos at 0 V, the laser at its off level, so no test subject is needed): the Behavior board's ZapitTrigger line high, timed by the board. Text: a hold in ms, 1 to 60000, after which the light goes out and every line to 0 V, such as 60000. LaserOff ends it.</Description>
                 </Command>
                 <Command>
                   <Name>LaserOff</Name>
@@ -260,7 +260,6 @@
                 <Property Name="GalvoXChannel" Selector="Zapit.GalvoXChannelPath" />
                 <Property Name="GalvoYChannel" Selector="Zapit.GalvoYChannelPath" />
                 <Property Name="LaserChannel" Selector="Zapit.LaserChannelPath" />
-                <Property Name="LedChannel" Selector="Zapit.LedChannelPath" />
                 <Property Name="PhotodiodeChannel" Selector="Zapit.PhotodiodeChannelPath" />
                 <Property Name="SampleRate" Selector="Zapit.SampleRate" />
                 <Property Name="CeilingMw" Selector="Zapit.LaserCeilingMw" />
@@ -278,7 +277,6 @@
                 <zap:GalvoXChannel />
                 <zap:GalvoYChannel />
                 <zap:LaserChannel />
-                <zap:LedChannel />
                 <zap:PhotodiodeChannel />
                 <zap:PhotodiodeTerminalConfiguration>Rse</zap:PhotodiodeTerminalConfiguration>
                 <zap:TriggerTerminal />
