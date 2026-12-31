@@ -108,8 +108,10 @@ namespace CoenQcCalibrateZapit
         public IObservable<ZapitRequest> Process(IObservable<ControlEvent> source)
         {
             // A refusal is reported beside what runs, not through the Switch, so it never cuts a Pattern or a hold short of its zero.
-            return source.Where(e => e.Kind == ControlEventKind.Command)
-                .Select(e => Handle(e.Name ?? "", (e.Arguments ?? "").Trim()))
+            // The controller's stop on its way (Stopping, sent as main.bonsai declares a stop delay) is a LaserOff: nothing else would
+            // put the masking light's board line low before its time is up.
+            return source.Where(e => e.Kind == ControlEventKind.Command || e.Kind == ControlEventKind.Stopping)
+                .Select(e => e.Kind == ControlEventKind.Stopping ? Observable.Return(Zero()) : Handle(e.Name ?? "", (e.Arguments ?? "").Trim()))
                 .Where(r => r != null)
                 .Publish(rs => Observable.Merge(rs.OfType<Refused>().Select(r => r.Request), rs.Where(r => !(r is Refused)).Switch()));
         }
@@ -243,7 +245,7 @@ namespace CoenQcCalibrateZapit
     /// The masking light's Behavior board writes for each request: one with LightMs puts its line low, sets the line's pulse
     /// width to LightMs, then puts it high, so the board itself puts the light out after that long whatever happens to this
     /// workflow (PulseOutputs pulse-enables the line), and a light asked for again starts its time again. Any other command
-    /// (its Zero, a LaserOff, a Point, a Pattern) puts a lit line low; a refusal changes nothing. ZapitDaq has no trigger
+    /// (its Zero, a LaserOff, a Point, a Pattern, the run's Stop) puts a lit line low; a refusal changes nothing. ZapitDaq has no trigger
     /// terminal here, so the line starts no trial. Never completes, so the board's Commands never do.
     /// </summary>
     [Combinator]

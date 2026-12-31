@@ -104,6 +104,17 @@ Check 'light writes: low at the hold''s zero' ((Writes $m) -eq "35:$do3 59:50 34
 Check 'light writes: again starts the time again, a Point puts it out, once' ((Writes @($m[0], $m[0], $point, $zero)) -eq "35:$do3 59:50 34:$do3 35:$do3 59:50 34:$do3 35:$do3")
 Check 'light writes: a refusal leaves it lit' ((Writes @($m[0], $refused)) -eq "35:$do3 59:50 34:$do3")
 Check 'light writes: none for a command that lit nothing' ((Writes @($point, $zero)) -eq '')
+# The controller's stop on its way: a LaserOff, so the light's line goes low and a hold or a pattern sends nothing more.
+foreach ($run in @(@('MaskingLight', '5 200'), @('Point', '0 0 1 200'), @('Pattern', '200;0 0 1;1 0 1'))) {
+    $events = foreach ($kind in 'Command', 'Stopping') {
+        $e = New-Object CoenRigs.Control.ControlEvent
+        $e.Kind = [CoenRigs.Control.ControlEventKind]::$kind; $e.Name = $(if ($kind -eq 'Command') { $run[0] } else { 'stop' }); $e.Arguments = $(if ($kind -eq 'Command') { $run[1] } else { 'a person' })
+        $e
+    }
+    $s = Items $request ($r.Process((Obs $command $events)))
+    Check "Stop during $($run[0]): one Zero, last" (@($s | Where-Object { "$($_.Command.Kind)" -eq 'Zero' }).Count -eq 1 -and "$($s[-1].Command.Kind)" -eq 'Zero')
+    if ($run[0] -eq 'MaskingLight') { Check 'light writes: low at Stop' ((Writes $s) -eq "35:$do3 59:200 34:$do3 35:$do3") }
+}
 $mid = SendTwo $r 'MaskingLight' '5 50' 'MaskingLight' '5 zero'
 Check 'MaskingLight with a hold then a refused one: reported, and the hold still ends at zero' (@($mid | Where-Object { $_.Refusal -match 'MaskingLight takes' }).Count -eq 1 -and @($mid | Where-Object { $null -ne $_.Command }).Count -eq 2)
 $mid = SendTwo $r 'MaskingLight' '5 50' 'Point' '0.5 0 0'

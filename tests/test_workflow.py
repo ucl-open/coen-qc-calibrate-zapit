@@ -118,6 +118,12 @@ def test_the_masking_light_is_lit_by_the_board_s_trigger_line_in_pulse_mode(wf):
     assert nodes[into(mapping)].findtext(W + "Name") == "ZapitTriggerLine"
 
 
+def test_a_stop_reaches_the_requests_before_the_workflow_ends(wf):
+    # Without a stop delay the controller sends no Stopping, and the masking light's line would stay high for its time.
+    (declared,) = [n for n in wf.root.iter(W + "Combinator") if n.get(XSI) == "orcl:DeclareControls"]
+    assert float(declared.findtext("{clr-namespace:CoenRigs.Control;assembly=CoenRigs.Control}StopDelaySeconds")) >= 0.5
+
+
 def test_the_wiring_is_read_from_the_rig_model_not_launch_properties(wf):
     # rig.yml through RigConfigs: the camera's serial number from its camera entry Camera-Zapit (a PylonCamera), the calibration .pfs
     # and ZapitDaq's channels (full paths from the rig model) from the zapit block, photodiodeChannel as its photodiode channel.
