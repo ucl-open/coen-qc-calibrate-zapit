@@ -98,7 +98,7 @@ def test_the_laser_is_fired_only_through_the_requests(wf):
 
 
 def test_the_masking_light_is_lit_by_the_board_s_trigger_line_in_pulse_mode(wf):
-    # 30 Dec 2026: the ZapitTrigger line lights it, not the DAQ's LED line alone. In pulse mode before Ready (PulseOutputs), so the
+    # 30 Dec 2026: the ZapitTrigger line lights it. In pulse mode before Ready (PulseOutputs), so the
     # board ends it; written only from ZapitRequests' requests, the line itself from rig.yml's wiring.
     pieces = [n.get("Path") for n in wf.root.iter(W + "Expression") if n.get(XSI) == "IncludeWorkflow"]
     assert lint.PULSE_OUTPUTS in pieces and lint.ZAPIT_TRIGGER_LINE in pieces
