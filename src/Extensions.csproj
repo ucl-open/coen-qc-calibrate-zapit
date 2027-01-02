@@ -6,9 +6,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CoenRigs.Control" Version="3.0.0" />
-    <PackageReference Include="CoenRigs.Devices" Version="3.0.0" />
-    <PackageReference Include="CoenRigs.Zapit" Version="3.0.0" />
+    <PackageReference Include="CoenRigs.Control" Version="3.1.0" />
+    <PackageReference Include="CoenRigs.Devices" Version="3.1.0" />
+    <PackageReference Include="CoenRigs.Zapit" Version="3.1.0" />
   </ItemGroup>
 
 </Project>
